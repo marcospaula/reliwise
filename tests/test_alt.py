@@ -168,17 +168,17 @@ def test_hallberg_peck_rejects_non_accelerating_humidity():
 def test_equivalent_time_table_matches_deck_htol_and_coffin_manson():
     """Reproduz duas linhas do estudo: HTOL (Arrhenius) e termomecanico (CM)."""
     tab = equivalent_time_table([
-        {"mecanismo": "operacao (HTOL)", "model": "arrhenius", "ea_ev": 0.7,
+        {"mechanism": "operacao (HTOL)", "model": "arrhenius", "ea_ev": 0.7,
          "v_use": celsius_to_kelvin(87), "v_accelerated": celsius_to_kelvin(125),
          "target_life_use": 12000.0},
-        {"mecanismo": "termomecanico (TC)", "model": "coffin_manson", "m": 4.0,
+        {"mechanism": "termomecanico (TC)", "model": "coffin_manson", "m": 4.0,
          "dt_use": 76.0, "dt_accelerated": 205.0,
          "target_life_use": 54750.0, "unit": "ciclos"},
     ])
     assert tab[0]["af"] == pytest.approx(8.6, rel=1e-2)
-    assert tab[0]["tempo_ensaio_equivalente"] == pytest.approx(1393.0, rel=1e-2)
+    assert tab[0]["equivalent_test_time"] == pytest.approx(1393.0, rel=1e-2)
     assert tab[1]["af"] == pytest.approx(52.95, rel=1e-3)
-    assert tab[1]["tempo_ensaio_equivalente"] == pytest.approx(1034.0, rel=1e-2)
+    assert tab[1]["equivalent_test_time"] == pytest.approx(1034.0, rel=1e-2)
     assert tab[1]["unit"] == "ciclos"
 
 def test_equivalent_time_table_rejects_unknown_model():

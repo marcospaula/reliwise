@@ -315,38 +315,38 @@ def equivalent_time_table(loadings: list[dict]) -> list[dict]:
     test plan** (the one with the longest equivalent time).
 
     Expected keys in each `loading`:
-        mecanismo    free-text label (e.g. "operation (HTOL)")
+        mechanism    free-text label (e.g. "operation (HTOL)")
         model        arrhenius | eyring | ipl | coffin_manson | hallberg_peck
         target_life_use   target life at use (h for thermal/humidity; cycles for CM)
         unit         (optional) life unit, used only as a label; default "h"
         + the model's parameters (see `_af_from_spec` and the AF functions)
 
-    Returns a list of dicts with: mecanismo, model, af, target_life_use,
-    tempo_ensaio_equivalente, unit.
+    Returns a list of dicts with: mechanism, model, af, target_life_use,
+    equivalent_test_time, unit.
 
     >>> tab = equivalent_time_table([
-    ...     {"mecanismo": "operação", "model": "arrhenius", "ea_ev": 0.7,
+    ...     {"mechanism": "operation", "model": "arrhenius", "ea_ev": 0.7,
     ...      "v_use": celsius_to_kelvin(87), "v_accelerated": celsius_to_kelvin(125),
     ...      "target_life_use": 12000.0},
-    ...     {"mecanismo": "termomecânico", "model": "coffin_manson", "m": 4.0,
+    ...     {"mechanism": "thermomechanical", "model": "coffin_manson", "m": 4.0,
     ...      "dt_use": 76.0, "dt_accelerated": 205.0,
-    ...      "target_life_use": 54750.0, "unit": "ciclos"},
+    ...      "target_life_use": 54750.0, "unit": "cycles"},
     ... ])
-    >>> round(tab[0]["af"], 1), round(tab[0]["tempo_ensaio_equivalente"])
+    >>> round(tab[0]["af"], 1), round(tab[0]["equivalent_test_time"])
     (8.6, 1394)
-    >>> round(tab[1]["af"], 1), round(tab[1]["tempo_ensaio_equivalente"])
+    >>> round(tab[1]["af"], 1), round(tab[1]["equivalent_test_time"])
     (52.9, 1034)
     """
-    tabela = []
+    table = []
     for spec in loadings:
         af = _af_from_spec(spec)
-        alvo = spec["target_life_use"]
-        tabela.append({
-            "mecanismo": spec.get("mecanismo", spec["model"]),
+        target = spec["target_life_use"]
+        table.append({
+            "mechanism": spec.get("mechanism", spec["model"]),
             "model": spec["model"],
             "af": af,
-            "target_life_use": alvo,
-            "tempo_ensaio_equivalente": required_test_time(alvo, af),
+            "target_life_use": target,
+            "equivalent_test_time": required_test_time(target, af),
             "unit": spec.get("unit", "h"),
         })
-    return tabela
+    return table
