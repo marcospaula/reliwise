@@ -37,10 +37,12 @@ html_theme = "sphinx_rtd_theme"
 html_title = f"reliwise {release}"
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
+html_logo = "_static/mark.svg"
+html_favicon = "_static/mark.svg"
 html_theme_options = {
     "collapse_navigation": False,
     "navigation_depth": 3,
-    "style_nav_header_background": "#1b64be",
+    "style_nav_header_background": "#0e3d7e",
 }
 html_context = {
     "display_github": True,

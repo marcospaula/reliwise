@@ -3,3 +3,4 @@
 .rst-content img { border: 1px solid #e4e4e4; border-radius: 6px; }
 .rst-content code.literal { color: #1757ac; background: #f3f7fd; border-color: #dbe7f8; }
 .rst-content blockquote { border-left: 3px solid #84b9f3; padding-left: 1em; color: #444; }
+.wy-side-nav-search .wy-dropdown > a img.logo, .wy-side-nav-search > a img.logo { width: 56px; }
