@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from relengy.quantitative.doe import (
+from reliwise.quantitative.doe import (
     code, decode, effects_table, full_factorial, is_orthogonal,
     plackett_burman, pareto_of_effects,
 )

@@ -1,8 +1,8 @@
-# relengy
+# reliwise
 
 **Reliability engineering in Python — with the method decisions written down where the code makes them.**
 
-[![CI](https://github.com/marcospaula/relengy/actions/workflows/ci.yml/badge.svg)](https://github.com/marcospaula/relengy/actions/workflows/ci.yml)
+[![CI](https://github.com/marcospaula/reliwise/actions/workflows/ci.yml/badge.svg)](https://github.com/marcospaula/reliwise/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 
@@ -18,7 +18,7 @@ disagreement is quoted in the docstring, and the code takes a documented side.
 ## Why another one
 
 The excellent [`reliability`](https://reliability.readthedocs.io/) package fits
-distributions. `relengy` sits one layer up, on the decisions that surround the fit:
+distributions. `reliwise` sits one layer up, on the decisions that surround the fit:
 
 - **Which estimation method?** Abernethy (*The New Weibull Handbook*, 5.3.3) says
   median rank regression, flatly: *"MLE is not recommended."* ReliaSoft qualifies:
@@ -35,10 +35,10 @@ distributions. `relengy` sits one layer up, on the decisions that surround the f
 ## Install
 
 ```bash
-pip install relengy                # core: fitting, ranks, growth, alt, rbd, fmea, fta
-pip install "relengy[doe]"         # + design of experiments (pyDOE3)
-pip install "relengy[docx]"        # + Word report output (python-docx)
-pip install "relengy[all]"
+pip install reliwise                # core: fitting, ranks, growth, alt, rbd, fmea, fta
+pip install "reliwise[doe]"         # + design of experiments (pyDOE3)
+pip install "reliwise[docx]"        # + Word report output (python-docx)
+pip install "reliwise[all]"
 ```
 
 Core dependencies are deliberately few: `numpy`, `pandas`, `reliability`. A library
@@ -52,7 +52,7 @@ Weibull.
 ### Fit a Weibull, and be told which method to trust
 
 ```python
-from relengy.quantitative.fitting import fit_diagnostic
+from reliwise.quantitative.fitting import fit_diagnostic
 
 failures      = [30, 49, 82, 90, 96]
 right_censored = [100, 100, 100]
@@ -72,7 +72,7 @@ sample mixes more than one population.
 ### Is this repairable system getting better or worse?
 
 ```python
-from relengy.quantitative.growth import crow_amsaa
+from reliwise.quantitative.growth import crow_amsaa
 
 # cumulative operating times of successive failures on one system
 fit = crow_amsaa([100, 180, 320, 610, 1200], termination="failure")
@@ -86,7 +86,7 @@ print(fit.verdict())
 ### A fault tree that refuses to lie to you
 
 ```python
-from relengy.qualitative.fta import FaultTree
+from reliwise.qualitative.fta import FaultTree
 
 ft = FaultTree(
     top="TOP",

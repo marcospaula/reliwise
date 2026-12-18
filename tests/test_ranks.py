@@ -7,8 +7,8 @@ N = 8. O livro publica os adjusted ranks e os median ranks; usamos como gabarito
 import numpy as np
 import pytest
 
-from relengy.io.censoring import split_signed
-from relengy.quantitative.ranks import (
+from reliwise.io.censoring import split_signed
+from reliwise.quantitative.ranks import (
     adjusted_ranks,
     benard_median_rank,
     bernard_median_rank,

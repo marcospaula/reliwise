@@ -13,7 +13,7 @@ naive reading is "approve". That reading is wrong: it is about the *sample*. The
 spec is about the *population*, and the question is what fraction of the
 population is predicted to fail before 8,000 cycles — i.e. F(8,000).
 
-This example also cross-checks relengy against the course's hand-drawn Weibull
+This example also cross-checks reliwise against the course's hand-drawn Weibull
 paper solution, and shows why the graphical read-offs are internally inconsistent
 while the numerical fit is not.
 
@@ -24,9 +24,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from relengy.qualitative.fta import weibull_cdf
-from relengy.quantitative.fitting import fit_diagnostic
-from relengy.quantitative.ranks import benard_median_rank
+from reliwise.qualitative.fta import weibull_cdf
+from reliwise.quantitative.fitting import fit_diagnostic
+from reliwise.quantitative.ranks import benard_median_rank
 
 SPEC_CYCLES = 8000
 FAILURES = [10263, 12187, 16908, 18042, 23271]
@@ -47,7 +47,7 @@ def main() -> None:
 
     # ---- Part 1: the fit and the population question ------------------------
     print("=" * 74)
-    print("FIT (relengy)")
+    print("FIT (reliwise)")
     print("-" * 74)
     print(diag.report())
     r_mrr, f_mrr = reliability_and_unreliability(SPEC_CYCLES, diag.beta_mrr, diag.eta_mrr)
@@ -62,22 +62,22 @@ def main() -> None:
     print("CROSS-CHECK vs the course's Weibull-paper solution")
     print("-" * 74)
 
-    print("  Median ranks — relengy benard_median_rank vs the course table:")
+    print("  Median ranks — reliwise benard_median_rank vs the course table:")
     ranks = benard_median_rank(np.arange(1, len(FAILURES) + 1), len(FAILURES)) * 100
     course_ranks = [12.96, 31.48, 50.00, 68.51, 87.03]
     for i, (t, a, b) in enumerate(zip(FAILURES, ranks, course_ranks), 1):
-        print(f"    {i}deg {t:>6,}:  relengy {a:6.2f}%   course {b:6.2f}%")
+        print(f"    {i}deg {t:>6,}:  reliwise {a:6.2f}%   course {b:6.2f}%")
 
     print("\n  Parameters and F(8000):")
     f_course_params = weibull_cdf(SPEC_CYCLES, COURSE_BETA, COURSE_ETA)
     print(f"    course graphical   beta={COURSE_BETA:.2f}  eta={COURSE_ETA:,}"
           f"  -> recomputes F = {f_course_params:.1%}")
     print(f"    course read F off the plot                       -> F = {COURSE_F_READ:.0%}")
-    print(f"    relengy RRX        beta={diag.beta_mrr:.2f}  eta={diag.eta_mrr:,.0f}"
+    print(f"    reliwise RRX        beta={diag.beta_mrr:.2f}  eta={diag.eta_mrr:,.0f}"
           f"  -> F = {f_mrr:.1%}")
     print("  The graphical read-offs don't reproduce each other: beta=3.0 & eta=16000")
     print(f"  recompute to {f_course_params:.0%}, not the {COURSE_F_READ:.0%} read off the line.")
-    print("  relengy's single (beta, eta) is self-consistent and lands on the ~6-7%")
+    print("  reliwise's single (beta, eta) is self-consistent and lands on the ~6-7%")
     print("  the plot pointed to. Same decision, exact numbers.")
 
     # ---- Verdict ------------------------------------------------------------

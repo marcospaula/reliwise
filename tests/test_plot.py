@@ -7,10 +7,10 @@ mpl.use("Agg")
 
 import matplotlib.pyplot as plt  # noqa: E402
 
-from relengy.plot import crow_amsaa_plot, rbd_plot, weibull_plot  # noqa: E402
-from relengy.quantitative.fitting import WeibullDiagnosis  # noqa: E402
-from relengy.quantitative.rbd import Component as C  # noqa: E402
-from relengy.quantitative.rbd import KooN, Parallel, Series  # noqa: E402
+from reliwise.plot import crow_amsaa_plot, rbd_plot, weibull_plot  # noqa: E402
+from reliwise.quantitative.fitting import WeibullDiagnosis  # noqa: E402
+from reliwise.quantitative.rbd import Component as C  # noqa: E402
+from reliwise.quantitative.rbd import KooN, Parallel, Series  # noqa: E402
 
 # Tabela 2-3 do handbook (rivets): falhas e suspensões.
 FAILURES = [30, 49, 82, 90, 96]

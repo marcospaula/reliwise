@@ -1,7 +1,7 @@
 import math
 import pytest
 
-from relengy.quantitative.rbd import (
+from reliwise.quantitative.rbd import (
     Component, KooN, Parallel, Series, birnbaum_importance,
     criticality_importance, mission_reliability, parallel_of, series_of,
     weibull_reliability,

@@ -12,7 +12,7 @@ Citations below give the handbook's section numbers.
 
 ---
 
-## How relengy uses the book
+## How reliwise uses the book
 
 The handbook is the normative reference for the **quantitative** side of the
 package. Wes Fulton and Carl Tarum's training slides (Hobbs Engineering, 2021) follow the **same
@@ -21,7 +21,7 @@ topic, then go to the book for the detail.
 
 ## Chapter map
 
-| Ch. | Topic | Where it matters in relengy |
+| Ch. | Topic | Where it matters in reliwise |
 |---|---|---|
 | 1 | Overview of Weibull analysis | — |
 | 2 | Plotting and interpretation (median ranks, β) | `quantitative.ranks`, `quantitative.fitting` |
@@ -66,7 +66,7 @@ The *disagreement* between the two methods is a physical signal: it points to a
 **batch problem**. It shows up again in the list of symptoms under "Batch
 Effects" (8.9): *"The MLE beta is shallow compared to the MRR beta. (Section
 5.3.3)"*, followed by *"steep line followed by shallow line indicates a batch
-problem"*. relengy turns this into `WeibullDiagnosis.batch_suspected` and
+problem"*. reliwise turns this into `WeibullDiagnosis.batch_suspected` and
 `batch_margin`.
 
 The `predictr` package implements the bias corrections of chapter 5, including
@@ -92,7 +92,7 @@ Adjusted Rank = [ (Reverse Rank) × (Previous Adjusted Rank) + (N + 1) ] / (Reve
 
 Only then does the adjusted rank go into Benard's formula. The book's example:
 adjusted rank 1.125 with N = 8 → `(1.125 - 0.3) × 100 / (8 + 0.4)` = **9.82%**.
-relengy: `quantitative.ranks.adjusted_ranks` and `benard_median_rank`.
+reliwise: `quantitative.ranks.adjusted_ranks` and `benard_median_rank`.
 
 > Suspensions **increase η** (section 2.11). Ignoring them biases life downwards.
 
@@ -119,7 +119,7 @@ The handbook (2.19):
 > than Weibull and is best practice if beta is known."
 
 The input β comes from earlier results on similar equipment failing in the same
-mode. That is what a **Weibull library** is for (below). relengy implements it as
+mode. That is what a **Weibull library** is for (below). reliwise implements it as
 `weibayes(times, beta, r)` (handbook eq. 6-1), with `r_for_confidence(C)` for a
 lower confidence bound.
 
@@ -143,7 +143,7 @@ Single-column input:
 - **negative value** = suspension (*right-censored*), e.g. `-91`
 
 The Python packages expect two lists (`failures=`, `right_censored=`).
-relengy's converter: `relengy.io.censoring.split_signed` / `to_signed`.
+reliwise's converter: `reliwise.io.censoring.split_signed` / `to_signed`.
 
 ---
 

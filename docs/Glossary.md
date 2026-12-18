@@ -67,7 +67,7 @@ the handbook); RRY the other way round. They give different results.
 **Right censoring**: see *suspension*.
 
 **RPN**: *Risk Priority Number* = S × O × D. Legacy; see the docstring of
-[`relengy.qualitative.fmea`](../src/relengy/qualitative/fmea.py).
+[`reliwise.qualitative.fmea`](../src/reliwise/qualitative/fmea.py).
 
 **Sudden death**: a test plan in which groups of units are run until the first
 failure in each group (handbook 6.14).
@@ -81,5 +81,5 @@ service (e.g. shelf aging).
 
 **Weibayes**: one-parameter Weibull with β fixed and only η estimated; the
 handbook's answer for small samples. Needs β from an outside source, typically
-a Weibull library of past analyses. In relengy: `weibayes()` in
-`relengy.quantitative.fitting`.
+a Weibull library of past analyses. In reliwise: `weibayes()` in
+`reliwise.quantitative.fitting`.

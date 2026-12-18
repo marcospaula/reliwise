@@ -50,7 +50,7 @@ carry little information, and MLE wins.
 | Large sample, light censoring | RRX | best practice; MLE also works |
 
 ```python
-from relengy.quantitative.fitting import recommend_method
+from reliwise.quantitative.fitting import recommend_method
 
 recommend_method(n_failures=8, n_censored=1)
 # RRX: small sample (8 failures) and light censoring: exactly the case where

@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 import pytest  # noqa: E402
 
-from relengy.report import Report  # noqa: E402
+from reliwise.report import Report  # noqa: E402
 
 docx = pytest.importorskip("docx")
 

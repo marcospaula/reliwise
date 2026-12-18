@@ -4,7 +4,7 @@ import pytest
 
 from math import log
 
-from relengy.quantitative.fitting import (
+from reliwise.quantitative.fitting import (
     HEAVY_CENSORING_FRACTION, RANDOM_FAILURE_BAND, SMALL_SAMPLE_FAILURES,
     WeibullDiagnosis, fit_diagnostic, r_for_confidence, recommend_method, weibayes,
 )

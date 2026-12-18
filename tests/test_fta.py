@@ -1,6 +1,6 @@
 import pytest
 
-from relengy.qualitative.fta import FaultTree, weibull_cdf
+from reliwise.qualitative.fta import FaultTree, weibull_cdf
 
 
 def simple_tree() -> FaultTree:

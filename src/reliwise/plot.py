@@ -1,6 +1,6 @@
 """Plots with one consistent look: Weibull probability paper, Crow-AMSAA, RBD.
 
-Needs matplotlib: ``pip install relengy[plot]``. Each function draws on the
+Needs matplotlib: ``pip install reliwise[plot]``. Each function draws on the
 `ax` you pass, or on a new figure, and returns the Axes. The style is applied
 only inside the call (``matplotlib.rc_context``), so your global settings are
 left alone.
@@ -25,7 +25,7 @@ try:
     import matplotlib.pyplot as plt
 except ImportError as exc:  # pragma: no cover - exercised only without the extra
     raise ImportError(
-        "relengy.plot needs matplotlib: pip install relengy[plot]"
+        "reliwise.plot needs matplotlib: pip install reliwise[plot]"
     ) from exc
 
 # Palette: slots 1-2 of a categorical palette validated for colour-vision

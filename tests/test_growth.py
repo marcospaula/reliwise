@@ -7,7 +7,7 @@ lambda_i(620) = 0.0217906 falhas/h, MTBF instantaneo = 46 h.
 import math
 import pytest
 
-from relengy.quantitative.growth import CrowAMSAA, crow_amsaa, duane
+from reliwise.quantitative.growth import CrowAMSAA, crow_amsaa, duane
 
 WIKI = [2.7, 10.3, 12.5, 30.6, 57.0, 61.3, 80.0, 109.5, 125.0, 128.6, 143.8,
         167.9, 229.2, 296.7, 320.6, 328.2, 366.2, 396.7, 421.1, 438.2, 501.2, 620.0]

@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from relengy.qualitative.fmea import (
+from reliwise.qualitative.fmea import (
     ap_table_template, failure_mode_criticality, item_criticality,
     score_ap, score_rpn, validate, validate_ap_table,
 )

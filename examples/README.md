@@ -1,6 +1,6 @@
 # Examples
 
-Worked reliability cases solved with `relengy`.
+Worked reliability cases solved with `reliwise`.
 
 ## Case 4 — Test-bench reliability with competing failure modes
 
@@ -36,7 +36,7 @@ because another mode failed it first). The part is a **series system**:
 R_part(t) = R_MFA(t) · R_MFB(t) · R_MFC(t)
 ```
 
-### What `relengy` contributes
+### What `reliwise` contributes
 
 Per mode, `fit_diagnostic` runs MRR and MLE together, recommends a method, and
 flags a possible batch problem. Here that diagnosis is decisive: with only 4–5
@@ -73,7 +73,7 @@ physical mode. Engineering effort goes to the dominant real risk, MFC.)
 
 ### The gap this case surfaced
 
-`relengy` returns point estimates only; the 90% lower bound above is computed by
+`reliwise` returns point estimates only; the 90% lower bound above is computed by
 reaching down to the wrapped `reliability` fit (Fisher-matrix / delta method). The
 norm's question hinges on that bound — so exposing confidence bounds natively is
 tracked in **issue #11**.
@@ -99,7 +99,7 @@ entire population**. Approve or reject?
 
 Every specimen outlasted 8,000 cycles (the smallest is 10,263), so "approve"
 looks obvious. But that reads the *sample*; the spec is about the *population*.
-The fitted Weibull (relengy recommends **RRX** here — small sample, light
+The fitted Weibull (reliwise recommends **RRX** here — small sample, light
 censoring, where Abernethy and ReliaSoft agree) gives:
 
 | β (MRR) | η (MRR) | **F(8,000)** | R(8,000) |
@@ -111,11 +111,11 @@ though none of the five did.
 
 ### Cross-check against the course's Weibull-paper solution
 
-- **Median ranks match exactly.** relengy's `benard_median_rank`, `(j−0.3)/(n+0.4)`,
+- **Median ranks match exactly.** reliwise's `benard_median_rank`, `(j−0.3)/(n+0.4)`,
   reproduces the course table to the decimal (12.96 · 31.48 · 50.00 · 68.51 · 87.03).
 - **The graphical read-offs are internally inconsistent.** The course read β=3.0,
   η=16,000 and F(8,000)=6% off one hand-drawn line — but β=3.0 & η=16,000 recompute
-  to F=**11.8%**, not 6%. relengy's single self-consistent (β, η) lands on the ~6–7%
+  to F=**11.8%**, not 6%. reliwise's single self-consistent (β, η) lands on the ~6–7%
   the plot pointed to. The graphical method gets the decision and the ballpark; the
   numerical fit gives parameters that actually agree with each other.
 

@@ -27,7 +27,7 @@ The age by which **63.2%** of the population has failed, always, whatever β is,
 because F(η) = 1 − e^(−1) = 0.632. It is neither the mean nor the median.
 
 ```python
-from relengy.qualitative.fta import weibull_cdf
+from reliwise.qualitative.fta import weibull_cdf
 weibull_cdf(100, beta=2.0, eta=100)   # 0.632
 weibull_cdf(100, beta=0.5, eta=100)   # 0.632  (same value)
 ```

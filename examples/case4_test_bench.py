@@ -14,12 +14,12 @@ first. System reliability is the product:
 
     R_part(t) = R_MFA(t) * R_MFB(t) * R_MFC(t)
 
-What relengy does here, and where it stops:
+What reliwise does here, and where it stops:
   * `fit_diagnostic` fits each mode by MRR and MLE, recommends the method, and
     flags a possible batch problem — its diagnosis is what tells us the MLE fits
     are not trustworthy on 4-5 failures under heavy censoring, so we read the
     physically credible MRR fit.
-  * relengy does NOT yet expose confidence bounds, which the norm needs. The
+  * reliwise does NOT yet expose confidence bounds, which the norm needs. The
     lower bound below is computed by reaching down to the wrapped `reliability`
     fit. See issue #11.
 
@@ -30,8 +30,8 @@ from __future__ import annotations
 
 from reliability.Fitters import Fit_Weibull_2P
 
-from relengy.qualitative.fta import weibull_cdf
-from relengy.quantitative.fitting import fit_diagnostic
+from reliwise.qualitative.fta import weibull_cdf
+from reliwise.quantitative.fitting import fit_diagnostic
 
 TARGET_CYCLES = 20_000
 TARGET_RELIABILITY = 0.90
@@ -49,7 +49,7 @@ ALL_FAILURES = MFA + MFB + MFC
 
 
 def reliability_at(t: float, beta: float, eta: float) -> float:
-    """R(t) = 1 - F(t), via relengy's weibull_cdf."""
+    """R(t) = 1 - F(t), via reliwise's weibull_cdf."""
     return 1.0 - weibull_cdf(t, beta, eta)
 
 
@@ -67,7 +67,7 @@ def lower_bound_reliability(t: float, beta: float, eta: float,
     """90% one-sided lower bound on R(t), Fisher-matrix / delta method.
 
     Linearize on W = ln(-ln R) = beta * (ln t - ln eta). R decreases in W, so the
-    LOWER bound on R uses the UPPER bound on W. This is what relengy should expose
+    LOWER bound on R uses the UPPER bound on W. This is what reliwise should expose
     natively (issue #11); done here on the wrapped `reliability` fit's covariance.
     """
     import math
@@ -83,7 +83,7 @@ def lower_bound_reliability(t: float, beta: float, eta: float,
 
 
 def main() -> None:
-    # ---- Part 1: per-mode fit with relengy (the showcase) -------------------
+    # ---- Part 1: per-mode fit with reliwise (the showcase) -------------------
     fits = {}
     r_point_system = 1.0
     for name, failures in MODES.items():
@@ -101,7 +101,7 @@ def main() -> None:
               f"   (MLE = {reliability_at(TARGET_CYCLES, diag.beta_mle, diag.eta_mle):.4f})")
         print()
 
-    # ---- Part 2: 90% lower confidence bound (beyond relengy today, issue #11) --
+    # ---- Part 2: 90% lower confidence bound (beyond reliwise today, issue #11) --
     print("=" * 74)
     print("90% LOWER ONE-SIDED BOUND on R(20k)  [via the wrapped reliability fit]")
     print("-" * 74)

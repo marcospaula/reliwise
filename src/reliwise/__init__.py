@@ -1,4 +1,4 @@
-"""relengy — reliability engineering in Python.
+"""reliwise — reliability engineering in Python.
 
 Subpackages:
     quantitative  fitting, ranks, growth (Crow-AMSAA), alt, doe, rbd

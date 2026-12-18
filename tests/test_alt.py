@@ -1,7 +1,7 @@
 import math
 import pytest
 
-from relengy.quantitative.alt import (
+from reliwise.quantitative.alt import (
     BOLTZMANN_EV_PER_K, B_to_activation_energy, activation_energy_to_B,
     arrhenius_af, arrhenius_life, celsius_to_kelvin, coffin_manson_af,
     equivalent_time_table, eyring_af, eyring_life, extrapolate_life,
