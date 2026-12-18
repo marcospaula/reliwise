@@ -1,17 +1,19 @@
-"""Relatório de análise: descreve-se uma vez, sai em Markdown e em Word.
+"""Analysis report: described once, rendered to Markdown and to Word.
 
-Um estudo de confiabilidade precisa virar documento — alguém assina, alguém audita,
-alguém lê daqui a três anos. Escrever o mesmo texto duas vezes (uma no notebook,
-outra no Word) é como manter duas planilhas de FMEA: elas divergem.
+A reliability study has to become a document: someone signs it, someone audits
+it, someone reads it three years from now. Writing the same text twice (once in
+the notebook, once in Word) is like keeping two FMEA spreadsheets: they drift
+apart.
 
-Aqui o relatório é uma lista de blocos. `to_markdown` renderiza para o GitHub;
-`to_docx` para quem quer o arquivo no e-mail. Os dois leem a mesma fonte.
+Here a report is a list of blocks. `to_markdown` renders for GitHub; `to_docx`
+for whoever wants the file by e-mail. Both read the same source.
 
-    r = Report("Bomba centrífuga P-101", subtitle="FMEA x 5 Porquês")
-    r.h1("Achados").para("...").table(df).image("fta.png", "Árvore de falhas")
-    r.to_markdown("RELATORIO.md"); r.to_docx("RELATORIO.docx")
+    r = Report("Centrifugal pump P-101", subtitle="FMEA x 5 Whys")
+    r.h1("Findings").para("...").table(df).image("fta.png", "Fault tree")
+    r.to_markdown("REPORT.md"); r.to_docx("REPORT.docx")
 
-Imagens em Markdown ficam relativas ao diretório do .md; no .docx são embutidas.
+In Markdown, images are linked relative to the .md file's directory; in .docx
+they are embedded.
 """
 
 from __future__ import annotations
@@ -38,14 +40,14 @@ class Report:
     title: str
     subtitle: str | None = None
     base_dir: Path = field(default_factory=Path.cwd)
-    """Diretório contra o qual caminhos de imagem relativos são resolvidos.
+    """Directory against which relative image paths are resolved.
 
-    O Markdown reescreve o caminho relativo ao .md; o Word embute o arquivo e
-    precisa dele resolvido. Guardar a base evita que os dois divirjam.
+    Markdown rewrites the path relative to the .md file; Word embeds the file
+    and needs it resolved. Storing the base keeps the two outputs consistent.
     """
     blocks: list[Block] = field(default_factory=list)
 
-    # -- construção (encadeável) -------------------------------------------
+    # -- building (chainable) ----------------------------------------------
 
     def _add(self, kind: BlockKind, payload: object, caption: str | None = None) -> Report:
         self.blocks.append(Block(kind, payload, caption))
@@ -70,7 +72,7 @@ class Report:
         return self._add("pre", text)
 
     def callout(self, text: str) -> Report:
-        """Bloco de destaque: citação no Markdown, itálico recuado no Word."""
+        """Highlighted block: a blockquote in Markdown, the Intense Quote style in Word."""
         return self._add("callout", text)
 
     def table(self, df: pd.DataFrame, caption: str | None = None, floatfmt: str = "%.4g") -> Report:
@@ -82,7 +84,7 @@ class Report:
             p = self.base_dir / p
         return self._add("image", (p.resolve(), width_in), caption)
 
-    # -- saída --------------------------------------------------------------
+    # -- output -------------------------------------------------------------
 
     def to_markdown(self, path: str | Path) -> Path:
         path = Path(path)
@@ -139,7 +141,7 @@ class Report:
                 doc.add_paragraph(str(b.payload))
             elif b.kind == "callout":
                 p = doc.add_paragraph(str(b.payload), style="Intense Quote")
-                del p  # o estilo já diz tudo
+                del p  # the style says it all
             elif b.kind == "bullets":
                 for i in b.payload:
                     doc.add_paragraph(str(i), style="List Bullet")
@@ -172,7 +174,7 @@ def _fmt(v: object, floatfmt: str) -> str:
         if v is None or pd.isna(v):
             return "—"
     except (TypeError, ValueError):
-        pass  # arrays e afins: cai no str()
+        pass  # arrays and the like: fall through to str()
     if isinstance(v, float):
         return floatfmt % v
     return str(v)
