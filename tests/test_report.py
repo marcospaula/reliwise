@@ -1,4 +1,4 @@
-"""O relatório precisa sair idêntico em Markdown e em Word, da mesma fonte."""
+"""The report must come out the same in Markdown and in Word, from one source."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ docx = pytest.importorskip("docx")
 
 
 @pytest.fixture
-def figura(tmp_path):
+def figure(tmp_path):
     fig, ax = plt.subplots()
     ax.plot([1, 2], [1, 2])
     p = tmp_path / "fig.png"
@@ -24,47 +24,47 @@ def figura(tmp_path):
     return p
 
 
-def test_markdown_tem_titulo_tabela_e_imagem(tmp_path, figura):
-    df = pd.DataFrame({"beta": [2.857], "eta": [1846.79], "nota": [None]})
-    r = (Report("Bomba centrifuga", subtitle="P-101", base_dir=tmp_path)
-         .h1("Achados").para("texto").bullets(["um", "dois"])
-         .table(df).image(figura, "legenda").pre("saida bruta"))
+def test_markdown_has_title_table_and_image(tmp_path, figure):
+    df = pd.DataFrame({"beta": [2.857], "eta": [1846.79], "note": [None]})
+    r = (Report("Centrifugal pump", subtitle="P-101", base_dir=tmp_path)
+         .h1("Findings").para("text").bullets(["one", "two"])
+         .table(df).image(figure, "caption").pre("raw output"))
     md = r.to_markdown(tmp_path / "R.md").read_text()
 
-    assert md.startswith("# Bomba centrifuga")
+    assert md.startswith("# Centrifugal pump")
     assert "*P-101*" in md
-    assert "| beta | eta | nota |" in md
-    assert "| 2.857 | 1847 | — |" in md          # None vira travessão
-    assert "![legenda](fig.png)" in md            # caminho relativo ao .md
+    assert "| beta | eta | note |" in md
+    assert "| 2.857 | 1847 | — |" in md          # None renders as a dash
+    assert "![caption](fig.png)" in md            # path relative to the .md
     assert "```text" in md
 
 
-def test_imagem_relativa_e_resolvida_contra_base_dir(tmp_path, figura):
-    """No Word a imagem é embutida: o caminho relativo precisa ter sido resolvido."""
+def test_relative_image_is_resolved_against_base_dir(tmp_path, figure):
+    """Word embeds the image, so the relative path must have been resolved."""
     r = Report("t", base_dir=tmp_path).image("fig.png")
     path, _ = r.blocks[0].payload
     assert path.is_absolute() and path.exists()
 
 
-def test_docx_e_gerado_com_o_mesmo_conteudo(tmp_path, figura):
+def test_docx_has_the_same_content(tmp_path, figure):
     df = pd.DataFrame({"a": [1.5], "b": ["x"]})
-    r = (Report("Bomba", base_dir=tmp_path)
-         .h1("Um").h2("Dois").para("corpo").callout("destaque")
-         .bullets(["i"]).table(df, caption="tab").image(figura, "cap"))
+    r = (Report("Pump", base_dir=tmp_path)
+         .h1("One").h2("Two").para("body").callout("highlight")
+         .bullets(["i"]).table(df, caption="tab").image(figure, "cap"))
     out = r.to_docx(tmp_path / "R.docx")
 
     doc = docx.Document(str(out))
-    texto = "\n".join(p.text for p in doc.paragraphs)
-    assert "Bomba" in texto and "Um" in texto and "corpo" in texto and "destaque" in texto
+    text = "\n".join(p.text for p in doc.paragraphs)
+    assert "Pump" in text and "One" in text and "body" in text and "highlight" in text
     assert len(doc.tables) == 1
     assert doc.tables[0].rows[0].cells[0].text == "a"
     assert doc.tables[0].rows[1].cells[0].text == "1.5"
-    assert len(doc.inline_shapes) == 1  # a figura foi embutida
+    assert len(doc.inline_shapes) == 1  # the figure was embedded
 
 
-def test_pipe_em_celula_nao_quebra_a_tabela_markdown(tmp_path):
+def test_pipe_in_a_cell_does_not_break_the_markdown_table(tmp_path):
     df = pd.DataFrame({"x": ["a|b"]})
     md = Report("t", base_dir=tmp_path).table(df).to_markdown(tmp_path / "R.md").read_text()
-    linha = next(ln for ln in md.splitlines() if "a" in ln and "|b" in ln)
-    assert linha.count("|") == 3  # bordas + o escapado não conta como separador
+    line = next(ln for ln in md.splitlines() if "a" in ln and "|b" in ln)
+    assert line.count("|") == 3  # the borders; the escaped pipe is not a separator
     assert r"a\|b" in md

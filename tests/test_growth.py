@@ -1,8 +1,8 @@
-"""Validado contra o exemplo resolvido do ReliaWiki, Crow-AMSAA (NHPP).
+"""Checked against the ReliaWiki worked example, Crow-AMSAA (NHPP).
 
-22 falhas, teste terminado por falha em T = 620 h.
-Gabarito publicado: sum ln Ti = 105.6355, beta = 0.6142, lambda = 0.4239,
-lambda_i(620) = 0.0217906 falhas/h, MTBF instantaneo = 46 h.
+22 failures, failure-terminated test at T = 620 h.
+Published answers: sum ln Ti = 105.6355, beta = 0.6142, lambda = 0.4239,
+lambda_i(620) = 0.0217906 failures/h, instantaneous MTBF = 46 h.
 """
 import math
 import pytest
@@ -24,30 +24,30 @@ def test_lambda_matches_wiki():
     assert crow_amsaa(WIKI).lam == pytest.approx(0.4239, abs=1e-4)
 
 def test_instantaneous_intensity_matches_wiki():
-    # o wiki calcula com beta arredondado (0.6142); por isso a tolerancia
+    # the wiki computes with a rounded beta (0.6142), hence the tolerance
     assert crow_amsaa(WIKI).instantaneous_intensity() == pytest.approx(0.0217906, abs=1e-5)
 
 def test_instantaneous_mtbf_matches_wiki():
     assert crow_amsaa(WIKI).instantaneous_mtbf() == pytest.approx(46.0, abs=0.5)
 
 def test_beta_below_one_means_growth_not_infant_mortality():
-    """O beta do Crow-AMSAA e o oposto do beta da Weibull."""
+    """The Crow-AMSAA beta reads the opposite way from the Weibull beta."""
     ca = crow_amsaa(WIKI)
     assert ca.beta < 1
     assert "IMPROVING" in ca.verdict()
 
 def test_cumulative_mtbf_is_pessimistic_under_growth():
-    """Com beta<1 o MTBF cumulativo carrega as falhas antigas: subestima o atual."""
+    """With beta < 1 the cumulative MTBF carries the old failures: it underestimates the current one."""
     ca = crow_amsaa(WIKI)
     assert ca.cumulative_mtbf() < ca.instantaneous_mtbf()
 
 def test_expected_failures_recovers_n_at_t_end():
-    """E[N(T*)] = lambda*T*^beta = n, por construcao do MLE."""
+    """E[N(T*)] = lambda*T*^beta = n, by construction of the MLE."""
     ca = crow_amsaa(WIKI)
     assert ca.expected_failures() == pytest.approx(len(WIKI), rel=1e-9)
 
 
-# ---- desviesamento: as duas formulas sao diferentes ----
+# ---- unbiasing: the two formulas differ ----
 
 def test_unbiased_failure_terminated_uses_n_minus_2_over_n_minus_1():
     b = crow_amsaa(WIKI).beta
@@ -66,11 +66,11 @@ def test_unbiased_beta_is_smaller():
 
 
 def test_unbiased_failure_terminated_needs_three_failures():
-    """N=2 zera o fator (N-2)/(N-1) -> beta=0 silencioso; o guard rejeita."""
+    """N=2 zeroes the factor (N-2)/(N-1) -> a silent beta=0; the guard rejects it."""
     with pytest.raises(ValueError, match="at least 3"):
         crow_amsaa([10, 20], unbiased=True)
     assert crow_amsaa([10, 20, 30], unbiased=True).beta > 0          # N=3 ja passa
-    # time-terminated com N=2 continua valido (fator (N-1)/N = 1/2, nao zera)
+    # time-terminated with N=2 stays valid (factor (N-1)/N = 1/2, nonzero)
     assert crow_amsaa([10, 20], t_end=30, termination="time", unbiased=True).beta > 0
 
 
@@ -89,7 +89,7 @@ def test_failure_terminated_rejects_inconsistent_t_end():
         crow_amsaa(WIKI, t_end=700, termination="failure")
 
 def test_longer_test_without_new_failures_lowers_beta():
-    """Rodar mais tempo sem falhar e evidencia de melhora."""
+    """Running longer without failing is evidence of improvement."""
     assert crow_amsaa(WIKI, t_end=900, termination="time").beta < crow_amsaa(WIKI).beta
 
 
@@ -99,7 +99,7 @@ def test_time_to_reach_target_mtbf():
     ca = crow_amsaa(WIKI)
     t = ca.time_to_reach_mtbf(60.0)
     assert t > ca.t_end                                    # precisa testar mais
-    assert ca.instantaneous_mtbf(t) == pytest.approx(60.0)  # e chega la
+    assert ca.instantaneous_mtbf(t) == pytest.approx(60.0)  # and it gets there
 
 def test_time_to_reach_mtbf_impossible_when_deteriorating():
     ca = CrowAMSAA(beta=1.4, lam=0.01, n_failures=10, t_end=100,
@@ -108,7 +108,7 @@ def test_time_to_reach_mtbf_impossible_when_deteriorating():
         ca.time_to_reach_mtbf(500)
 
 
-# ---- validacao de entrada ----
+# ---- input validation ----
 
 def test_rejects_non_increasing_times():
     with pytest.raises(ValueError, match="strictly increasing"):

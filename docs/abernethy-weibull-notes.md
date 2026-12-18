@@ -1,14 +1,9 @@
 ← [README](../README.md)
 
-# The New Weibull Handbook (Abernethy, 5th ed.): working notes
+# The New Weibull Handbook (Abernethy, 5th ed.): reading notes
 
 **Source:** Robert B. Abernethy, *The New Weibull Handbook*, 5th ed., 2006.
 Citations below give the handbook's section numbers.
-
-> **Note on scanned copies.** Common digital copies of the book were scanned with
-> OCR, and the text has systematic noise: `cOlTection` → *correction*, `fonnula`
-> → *formula*, `11 is` → *It is*, and **`to` often stands for `t₀`**. When quoting
-> the book, check the page image; when searching the text, use tolerant patterns.
 
 ---
 
@@ -144,19 +139,3 @@ Single-column input:
 
 The Python packages expect two lists (`failures=`, `right_censored=`).
 reliwise's converter: `reliwise.io.censoring.split_signed` / `to_signed`.
-
----
-
-## Not yet distilled
-
-Only the contents, the preface, sections 2.9–2.11, 2.19, 5.3.3 and the slides'
-wrap-up were read closely. Open on demand:
-
-- Ch. 3: t₀ correction and Weibull-3P vs Lognormal discrimination (needs ≥ 20 failures)
-- Ch. 4: failure forecast (with and without replacement), optimal replacement interval
-- 5.7: **Dauser shift** (unknown suspension times)
-- 5.8: five options for inspection/interval data (Probit, Kaplan-Meier, interval MLE)
-- 6.10: *zero-failure* test plans; 6.14: *sudden death*
-- 7.3: bounds (beta-binomial, Fisher matrix, likelihood ratio, pivotal Monte Carlo)
-- Ch. 9: Crow-AMSAA (IEC 61649 solutions vs regression)
-- 10.10: best-practice flowchart, worth transcribing as a checklist

@@ -8,11 +8,11 @@ from reliwise.qualitative.fmea import (
 
 def base_df():
     return pd.DataFrame({
-        "item": ["bomba", "bomba", "valvula"],
-        "failure_mode": ["vazamento", "travamento", "nao abre"],
-        "effect": ["perda de fluido", "parada", "sem fluxo"],
-        "cause": ["selo", "rolamento", "mola"],
-        "control": ["inspecao", "vibracao", "teste"],
+        "item": ["pump", "pump", "valve"],
+        "failure_mode": ["leak", "seizure", "fails to open"],
+        "effect": ["fluid loss", "shutdown", "no flow"],
+        "cause": ["seal", "bearing", "spring"],
+        "control": ["inspection", "vibration", "test"],
         "severity": [7, 9, 4],
         "occurrence": [3, 2, 5],
         "detection": [5, 8, 3],
@@ -34,12 +34,12 @@ def test_validate_reports_all_problems_at_once():
 def test_rpn_and_severity_override():
     out = score_rpn(base_df())
     r = out.set_index("failure_mode")
-    assert r.loc["vazamento", "rpn"] == 7 * 3 * 5   # 105 -> acima do limiar
-    assert r.loc["travamento", "rpn"] == 9 * 2 * 8  # 144
-    # travamento tem S=9: severidade dispara acao mesmo se RPN fosse baixo
-    assert r.loc["travamento", "driver"] == "RPN + severity"
-    # valvula: RPN = 60, S = 4 -> sem acao
-    assert not r.loc["nao abre", "action_required"]
+    assert r.loc["leak", "rpn"] == 7 * 3 * 5   # 105 -> above the threshold
+    assert r.loc["seizure", "rpn"] == 9 * 2 * 8  # 144
+    # seizure has S=9: severity triggers action even if the RPN were low
+    assert r.loc["seizure", "driver"] == "RPN + severity"
+    # valve: RPN = 60, S = 4 -> no action
+    assert not r.loc["fails to open", "action_required"]
 
 def test_ap_template_is_complete_and_empty():
     t = ap_table_template()
@@ -51,9 +51,9 @@ def test_validate_ap_table_catches_incomplete():
         validate_ap_table({(1, 1, 1): "L"})
 
 def test_validate_ap_table_catches_non_monotonic():
-    # tabela toda "L" exceto um ponto onde subir D reduz a prioridade
+    # table all "H" except one cell where raising D lowers the priority
     table = {k: "H" for k in __import__("itertools").product(range(1, 11), repeat=3)}
-    table[(5, 5, 6)] = "L"   # subir D de 5 para 6 derruba H -> L
+    table[(5, 5, 6)] = "L"   # raising D from 5 to 6 drops H -> L
     with pytest.raises(ValueError, match="not monotonic"):
         validate_ap_table(table)
 
@@ -61,7 +61,7 @@ def test_score_ap_uses_lookup_not_formula():
     table = {k: "L" for k in __import__("itertools").product(range(1, 11), repeat=3)}
     table[(9, 2, 8)] = "H"
     out = score_ap(base_df(), table)
-    assert out.iloc[0].failure_mode == "travamento"   # o unico H vem primeiro
+    assert out.iloc[0].failure_mode == "seizure"   # the only H comes first
     assert out.iloc[0].ap == "H"
 
 def test_mil_std_cm_formula():
@@ -74,7 +74,7 @@ def test_mil_std_cm_rejects_bad_beta():
 
 def test_item_criticality_sums_within_severity_category():
     df = pd.DataFrame({
-        "item": ["bomba", "bomba"],
+        "item": ["pump", "pump"],
         "severity_category": ["II", "II"],
         "beta": [1.0, 0.5],
         "alpha": [0.7, 0.3],
@@ -87,7 +87,7 @@ def test_item_criticality_sums_within_severity_category():
 
 def test_item_criticality_rejects_alpha_not_summing_to_one():
     df = pd.DataFrame({
-        "item": ["bomba", "bomba"], "severity_category": ["II", "II"],
+        "item": ["pump", "pump"], "severity_category": ["II", "II"],
         "beta": [1.0, 1.0], "alpha": [0.7, 0.7], "lambda_p": [1e-5, 1e-5], "t": [100, 100],
     })
     with pytest.raises(ValueError, match="do not sum to 1"):

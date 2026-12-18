@@ -21,7 +21,7 @@ def test_minimal_cut_sets():
 
 
 def test_absorption_removes_supersets():
-    """TOP = A OR (A AND B).  {A,B} é superset de {A}: some na minimalização."""
+    """TOP = A OR (A AND B). {A,B} is a superset of {A}: minimization removes it."""
     ft = FaultTree(top="TOP", gates={"TOP": ("OR", ["A", "G1"]), "G1": ("AND", ["A", "B"])})
     assert ft.minimal_cut_sets() == [frozenset({"A"})]
 
@@ -38,7 +38,7 @@ def test_rare_event_approximation_overestimates():
     exact = ft.top_probability(probs, exact=True)
     rare = ft.top_probability(probs, exact=False)
     assert rare == pytest.approx(0.16)
-    assert rare > exact  # a aproximação é sempre um limite superior
+    assert rare > exact  # the approximation is always an upper bound
 
 
 def test_pure_and_gate():
@@ -59,6 +59,6 @@ def test_missing_probability_is_an_error():
 
 
 def test_weibull_cdf_feeds_basic_events():
-    # Em t = eta, F = 1 - e^-1 = 0.6321, independente de beta.
+    # At t = eta, F = 1 - e^-1 = 0.6321, whatever beta is.
     assert weibull_cdf(100, beta=2.0, eta=100) == pytest.approx(0.632120, abs=1e-5)
     assert weibull_cdf(100, beta=0.5, eta=100) == pytest.approx(0.632120, abs=1e-5)

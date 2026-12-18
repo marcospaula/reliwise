@@ -34,8 +34,8 @@ classifiers = [
     "Topic :: Scientific/Engineering",
 ]
 
-# O núcleo. Tudo o mais é opcional, de propósito: uma biblioteca não deve
-# arrastar jupyterlab para dentro do ambiente de quem só quer ajustar um Weibull.
+# The core. Everything else is optional, on purpose: a library should not drag
+# JupyterLab into the environment of someone who only wants to fit a Weibull.
 dependencies = [
     "numpy>=1.24",
     "pandas>=2.0",
@@ -44,7 +44,7 @@ dependencies = [
 
 [project.optional-dependencies]
 doe = ["pyDOE3>=1.0"]           # quantitative.doe
-docx = ["python-docx>=1.1"]     # report.to_docx  (to_markdown não precisa)
+docx = ["python-docx>=1.1"]     # report.to_docx  (to_markdown does not need it)
 plot = ["matplotlib>=3.7"]      # reliwise.plot
 docs = ["reliwise[plot,doe]", "sphinx>=7", "sphinx-rtd-theme>=2", "myst-parser>=3"]
 all = ["reliwise[doe,docx,plot]"]
@@ -58,7 +58,7 @@ Changelog = "https://github.com/marcospaula/reliwise/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/reliwise"]
-# py.typed é um marcador PEP 561; garante que ele viaje no wheel.
+# py.typed is a PEP 561 marker; make sure it ships in the wheel.
 artifacts = ["src/reliwise/py.typed"]
 
 [tool.pytest.ini_options]

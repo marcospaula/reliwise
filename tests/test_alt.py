@@ -8,7 +8,7 @@ from reliwise.quantitative.alt import (
     fitter_name, hallberg_peck_af, ipl_af, ipl_life, required_test_time,
 )
 
-# ---- o mapeamento de nomes, que nao e obvio ----
+# ---- the name mapping, which is not obvious ----
 
 def test_arrhenius_is_called_exponential_in_the_package():
     assert fitter_name("Arrhenius") == "Fit_Weibull_Exponential"
@@ -25,15 +25,15 @@ def test_unknown_model_rejected():
         fitter_name("Coffin-Manson")
 
 def test_the_fitters_actually_exist_in_reliability():
-    """O mapeamento nao vale nada se os nomes nao existirem de fato."""
+    """The mapping is worthless if the names do not actually exist."""
     from reliability import ALT_fitters
     for model in ["Arrhenius", "Eyring", "IPL", "Temperature-Humidity",
                   "Temperature-NonThermal", "Dual Power"]:
         name = fitter_name(model)
-        assert hasattr(ALT_fitters, name), f"{name} nao existe em ALT_fitters"
+        assert hasattr(ALT_fitters, name), f"{name} does not exist in ALT_fitters"
 
 
-# ---- guarda de Kelvin: o erro classico ----
+# ---- Kelvin guard: the classic mistake ----
 
 def test_celsius_passed_as_kelvin_warns():
     with pytest.warns(UserWarning, match="Celsius"):
@@ -48,7 +48,7 @@ def test_zero_kelvin_rejected():
         arrhenius_life(0.0, 1.0, 5000.0)
 
 
-# ---- energia de ativacao ----
+# ---- activation energy ----
 
 def test_activation_energy_roundtrip():
     ea = 0.7
@@ -60,7 +60,7 @@ def test_B_from_typical_activation_energy():
     assert activation_energy_to_B(0.7) == pytest.approx(8123.0, rel=1e-3)
 
 
-# ---- fatores de aceleracao ----
+# ---- acceleration factors ----
 
 def test_arrhenius_af_hand_calculation():
     """Ea=0.7 eV, uso 40 C (313.15 K), ensaio 125 C (398.15 K)."""
@@ -72,7 +72,7 @@ def test_arrhenius_af_hand_calculation():
     assert arrhenius_af(vu, va, ea_ev=0.7) > 100      # aceleracao forte
 
 def test_arrhenius_af_equals_life_ratio():
-    """AF = L_uso / L_acelerado, por definicao."""
+    """AF = L_use / L_accelerated, by definition."""
     vu, va, b, c = 313.15, 398.15, 8000.0, 1.0
     assert arrhenius_af(vu, va, b=b) == pytest.approx(
         arrhenius_life(vu, c, b) / arrhenius_life(va, c, b))
@@ -103,7 +103,7 @@ def test_eyring_af_equals_life_ratio():
         eyring_life(vu, a=1.0, b=b) / eyring_life(va, a=1.0, b=b))
 
 def test_eyring_accelerates_more_than_arrhenius_for_same_B():
-    """O fator linear V_acc/V_uso > 1 amplifica o exponencial."""
+    """The linear factor V_acc/V_use > 1 amplifies the exponential."""
     vu, va, b = 313.15, 398.15, 8000.0
     assert eyring_af(vu, va, b) > arrhenius_af(vu, va, b=b)
 
@@ -124,7 +124,7 @@ def test_af_below_one_rejected():
 # ---- Coffin-Manson (fadiga termomecanica) ----
 
 def test_coffin_manson_hand_calculation():
-    """(ΔT_acc/ΔT_uso)^m = (205/76)^4 ~ 52.9. Bate com 54750/1034 = 52.95 cls."""
+    """(ΔT_acc/ΔT_use)^m = (205/76)^4 ~ 52.9, consistent with 54750/1034 = 52.95."""
     assert coffin_manson_af(76.0, 205.0, m=4.0) == pytest.approx((205 / 76) ** 4)
     assert coffin_manson_af(76.0, 205.0, m=4.0) == pytest.approx(52.95, rel=1e-3)
 
@@ -148,7 +148,7 @@ def test_hallberg_peck_factorizes_into_humidity_times_arrhenius():
         rh_factor * arrhenius_af(vu, va, ea_ev=0.8))
 
 def test_hallberg_peck_percent_or_fraction_same_ratio():
-    """RH so aparece como razao: 0.5/0.9 == 50/90."""
+    """RH only appears as a ratio: 0.5/0.9 == 50/90."""
     vu, va = 305.15, 358.15
     assert hallberg_peck_af(vu, va, 0.5, 0.9, p=3.0, ea_ev=0.8) == pytest.approx(
         hallberg_peck_af(vu, va, 50.0, 90.0, p=3.0, ea_ev=0.8))
@@ -163,23 +163,23 @@ def test_hallberg_peck_rejects_non_accelerating_humidity():
         hallberg_peck_af(305.15, 358.15, 0.9, 0.5, p=3.0, ea_ev=0.8)
 
 
-# ---- tabela de tempo equivalente ----
+# ---- equivalent-time table ----
 
-def test_equivalent_time_table_matches_deck_htol_and_coffin_manson():
-    """Reproduz duas linhas do estudo: HTOL (Arrhenius) e termomecanico (CM)."""
+def test_equivalent_time_table_htol_and_coffin_manson():
+    """Two rows: HTOL (Arrhenius) and thermomechanical (Coffin-Manson)."""
     tab = equivalent_time_table([
-        {"mechanism": "operacao (HTOL)", "model": "arrhenius", "ea_ev": 0.7,
+        {"mechanism": "operation (HTOL)", "model": "arrhenius", "ea_ev": 0.7,
          "v_use": celsius_to_kelvin(87), "v_accelerated": celsius_to_kelvin(125),
          "target_life_use": 12000.0},
-        {"mechanism": "termomecanico (TC)", "model": "coffin_manson", "m": 4.0,
+        {"mechanism": "thermomechanical (TC)", "model": "coffin_manson", "m": 4.0,
          "dt_use": 76.0, "dt_accelerated": 205.0,
-         "target_life_use": 54750.0, "unit": "ciclos"},
+         "target_life_use": 54750.0, "unit": "cycles"},
     ])
     assert tab[0]["af"] == pytest.approx(8.6, rel=1e-2)
     assert tab[0]["equivalent_test_time"] == pytest.approx(1393.0, rel=1e-2)
     assert tab[1]["af"] == pytest.approx(52.95, rel=1e-3)
     assert tab[1]["equivalent_test_time"] == pytest.approx(1034.0, rel=1e-2)
-    assert tab[1]["unit"] == "ciclos"
+    assert tab[1]["unit"] == "cycles"
 
 def test_equivalent_time_table_rejects_unknown_model():
     with pytest.raises(KeyError, match="unknown model"):

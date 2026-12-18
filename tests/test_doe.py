@@ -22,7 +22,7 @@ def test_effects_recover_known_model():
     assert e.loc["A", "effect"] == pytest.approx(6.0)
     assert e.loc["B", "effect"] == pytest.approx(-4.0)
     assert e.loc["A:B", "effect"] == pytest.approx(2.0)
-    # coeficiente = efeito / 2, ou seja, os betas originais
+    # coefficient = effect / 2, i.e. the original betas
     assert e.loc["A", "coefficient"] == pytest.approx(3.0)
     assert e.loc["B", "coefficient"] == pytest.approx(-2.0)
 
@@ -46,7 +46,7 @@ def test_pareto_orders_by_absolute_effect():
     assert abs(p.iloc[0].effect) > abs(p.iloc[1].effect)
 
 def test_code_decode_roundtrip():
-    # temperatura de 50 a 150 C -> centro 100
+    # temperature from 50 to 150 C -> centre 100
     assert code([50, 100, 150], 50, 150).tolist() == [-1.0, 0.0, 1.0]
     np.testing.assert_allclose(decode([-1, 0, 1], 50, 150), [50, 100, 150])
 

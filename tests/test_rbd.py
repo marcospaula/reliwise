@@ -32,25 +32,25 @@ def test_koon_with_k_equals_n_is_series():
     assert KooN(3, A, B, C).reliability(R) == pytest.approx(Series(A, B, C).reliability(R))
 
 def test_2oo3_identical_matches_closed_form():
-    """R = 3R^2 - 2R^3 para tres componentes identicos."""
+    """R = 3R^2 - 2R^3 for three identical components."""
     p = 0.9
     r = {"A": p, "B": p, "C": p}
     assert KooN(2, A, B, C).reliability(r) == pytest.approx(3 * p**2 - 2 * p**3)
 
 def test_koon_distinct_reliabilities_by_enumeration():
-    """2-de-3 com R distintos: soma das probabilidades de >= 2 funcionando."""
+    """2-out-of-3 with different R: sum of the probabilities of >= 2 working."""
     ra, rb, rc = 0.9, 0.8, 0.7
     exato = (ra*rb*rc                      # 3 ok
              + ra*rb*(1-rc) + ra*(1-rb)*rc + (1-ra)*rb*rc)   # exatamente 2
     assert KooN(2, A, B, C).reliability(R) == pytest.approx(exato)
 
 def test_nested_structure():
-    """A em serie com (B paralelo C)."""
+    """A in series with (B parallel C)."""
     sys = Series(A, Parallel(B, C))
     assert sys.reliability(R) == pytest.approx(0.9 * (1 - 0.2 * 0.3))
 
 
-# ---- importancia de Birnbaum ----
+# ---- Birnbaum importance ----
 
 def test_birnbaum_of_series_is_product_of_the_others():
     ib = birnbaum_importance(Series(A, B, C), R)
@@ -65,21 +65,21 @@ def test_birnbaum_of_parallel_is_product_of_others_unreliabilities():
 
 def test_in_series_the_worst_component_is_the_most_important():
     ib = birnbaum_importance(Series(A, B, C), R)
-    assert max(ib, key=ib.get) == "C"        # C tem o menor R
+    assert max(ib, key=ib.get) == "C"        # C has the lowest R
 
 def test_in_parallel_the_best_component_is_the_most_important():
     ib = birnbaum_importance(Parallel(A, B, C), R)
-    assert max(ib, key=ib.get) == "A"        # A tem o maior R
+    assert max(ib, key=ib.get) == "A"        # A has the highest R
 
 def test_birnbaum_does_not_depend_on_own_reliability():
-    """Muda R_A: a importancia de Birnbaum de A nao muda."""
+    """Changing R_A leaves the Birnbaum importance of A unchanged."""
     sys = Series(A, B, C)
     i1 = birnbaum_importance(sys, {**R, "A": 0.99})["A"]
     i2 = birnbaum_importance(sys, {**R, "A": 0.10})["A"]
     assert i1 == pytest.approx(i2)
 
 def test_birnbaum_matches_numerical_derivative():
-    """Validacao independente: derivada numerica de R_sys em relacao a R_A."""
+    """Independent check: numerical derivative of R_sys with respect to R_A."""
     sys = Series(A, Parallel(B, C))
     h = 1e-6
     hi = sys.reliability({**R, "A": R["A"] + h})
@@ -87,7 +87,7 @@ def test_birnbaum_matches_numerical_derivative():
     assert birnbaum_importance(sys, R)["A"] == pytest.approx((hi - lo) / (2 * h), abs=1e-6)
 
 
-# ---- importancia de criticidade ----
+# ---- criticality importance ----
 
 def test_criticality_weights_birnbaum_by_current_unreliability():
     sys = Series(A, B, C)
@@ -97,19 +97,19 @@ def test_criticality_weights_birnbaum_by_current_unreliability():
     assert ic["B"] == pytest.approx(ib["B"] * (1 - R["B"]) / (1 - r_sys))
 
 def test_criticality_can_reorder_priorities_versus_birnbaum():
-    """Birnbaum aponta potencial; criticidade aponta onde o risco esta agora."""
+    """Birnbaum points to potential; criticality points to where the risk is now."""
     sys = Parallel(A, B, C)
     ib = birnbaum_importance(sys, R)
     ic = criticality_importance(sys, R)
-    assert max(ib, key=ib.get) == "A"     # o mais confiavel tem maior potencial
-    assert max(ic, key=ic.get) == "C"     # mas o risco real esta no pior
+    assert max(ib, key=ib.get) == "A"     # the most reliable has the highest potential
+    assert max(ic, key=ic.get) == "C"     # yet the actual risk sits with the worst
 
 def test_criticality_undefined_for_perfect_system():
     with pytest.raises(ValueError, match="R_sys = 1"):
         criticality_importance(Series(A, B), {"A": 1.0, "B": 1.0})
 
 
-# ---- validacao ----
+# ---- validation ----
 
 def test_missing_component_reliability():
     with pytest.raises(KeyError, match="no reliability"):
@@ -128,7 +128,7 @@ def test_empty_series_rejected():
         Series()
 
 
-# ---- ponte com Weibull ----
+# ---- bridge from Weibull ----
 
 def test_weibull_reliability_at_eta_is_exp_minus_one():
     assert weibull_reliability(100, beta=2.0, eta=100) == pytest.approx(math.exp(-1))

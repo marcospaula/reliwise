@@ -5,7 +5,7 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/) (before 1.0, minor versions may
 change the API).
 
-## [0.1.0] - 2026-12-17
+## [0.1.0] - 2026-12-18
 
 First public release.
 

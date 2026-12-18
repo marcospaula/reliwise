@@ -153,15 +153,7 @@ overestimates an OR gate.
 
 ## Status and scope
 
-**v0.1, alpha.** 142 tests passing. The API may still move.
-
-Everything is in English: the public API, the error messages, the explanatory prose
-returned by `regime()`, `verdict()`, `report()` and `recommendation().reason`, and the
-docstrings, which are where the method arguments live.
-
-Deliberately not published yet: a knowledge-graph module (failure mechanisms as
-first-class nodes) and failure-mode similarity. They work, but the design has not
-settled, and an unstable module in a small library costs more than it gives.
+**v0.1, alpha.** The API may still move.
 
 ---
 

@@ -1,4 +1,4 @@
-"""Os gráficos: conteúdo certo, estilo que não vaza para o matplotlib global."""
+"""Plots: the right content, and a style that does not leak into global matplotlib."""
 
 import pytest
 
@@ -12,7 +12,7 @@ from reliwise.quantitative.fitting import WeibullDiagnosis  # noqa: E402
 from reliwise.quantitative.rbd import Component as C  # noqa: E402
 from reliwise.quantitative.rbd import KooN, Parallel, Series  # noqa: E402
 
-# Tabela 2-3 do handbook (rivets): falhas e suspensões.
+# Handbook Table 2-3 (rivets): failures and suspensions.
 FAILURES = [30, 49, 82, 90, 96]
 SUSPENSIONS = [10, 45, 100]
 
@@ -30,7 +30,7 @@ def test_weibull_plot_shows_both_methods_and_only_the_failures():
     assert labels[1].startswith("MLE")
     assert "n = 5, suspensions = 3" in labels[2]
     points = [ln for ln in ax.get_lines() if ln.get_linestyle() == "None"]
-    assert len(points) == 1 and len(points[0].get_xdata()) == 5  # suspensões não são plotadas
+    assert len(points) == 1 and len(points[0].get_xdata()) == 5  # suspensions are not plotted
 
 
 def test_weibull_plot_notes_batch_only_when_suspected():
