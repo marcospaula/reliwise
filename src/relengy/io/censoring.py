@@ -1,8 +1,8 @@
-"""Conversão da convenção de dados do handbook/SuperSMITH para os pacotes Python.
+"""Converts the handbook/SuperSMITH data convention to what Python packages expect.
 
-Abernethy e o SuperSMITH usam uma coluna única onde o sinal carrega a semântica:
-valor positivo é uma falha, valor negativo é uma suspensão (censura à direita).
-Os pacotes Python (`reliability`, `predictr`, `surpyval`) querem duas listas.
+Abernethy and SuperSMITH use a single column where the sign carries the meaning:
+a positive value is a failure, a negative value is a suspension (right-censored).
+The Python packages (`reliability`, `predictr`, `surpyval`) expect two lists.
 """
 
 from __future__ import annotations
@@ -11,9 +11,9 @@ import numpy as np
 
 
 def split_signed(values) -> tuple[np.ndarray, np.ndarray]:
-    """Separa a convenção de coluna única com sinal em (falhas, suspensões).
+    """Splits the signed single-column convention into (failures, suspensions).
 
-    Suspensões chegam negativas e retornam com o valor absoluto.
+    Suspensions come in negative and are returned as absolute values.
 
     >>> f, s = split_signed([504, -91, 1200, -300])
     >>> f.tolist(), s.tolist()
@@ -35,7 +35,7 @@ def split_signed(values) -> tuple[np.ndarray, np.ndarray]:
 
 
 def to_signed(failures, right_censored=()) -> np.ndarray:
-    """Operação inversa: volta para a coluna única com sinal."""
+    """Inverse operation: back to the signed single column."""
     f = np.asarray(failures, dtype=float)
     c = np.asarray(right_censored, dtype=float)
     if np.any(f <= 0) or np.any(c <= 0):
