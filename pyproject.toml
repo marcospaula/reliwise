@@ -41,8 +41,9 @@ dependencies = [
 [project.optional-dependencies]
 doe = ["pyDOE3>=1.0"]           # quantitative.doe
 docx = ["python-docx>=1.1"]     # report.to_docx  (to_markdown não precisa)
-all = ["relengy[doe,docx]"]
-dev = ["relengy[doe,docx]", "pytest>=8", "ruff>=0.6"]
+plot = ["matplotlib>=3.7"]      # relengy.plot
+all = ["relengy[doe,docx,plot]"]
+dev = ["relengy[doe,docx,plot]", "pytest>=8", "ruff>=0.6"]
 
 [project.urls]
 Homepage = "https://github.com/marcospaula/relengy"
