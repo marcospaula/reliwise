@@ -1,34 +1,37 @@
-"""FMEA / FMECA — três metodologias, deliberadamente separadas.
+"""FMEA / FMECA: three methodologies, kept deliberately separate.
 
-Não existe pacote maduro de FMEA no PyPI. Os nomes plausíveis são homônimos de
-outros domínios (`fmea` é criptografia; `pyrca` é estrutura de concreto). FMEA é,
-na prática, uma planilha com regras — o valor está em validar o schema e calcular
-os índices de forma consistente e auditável.
+There is no mature FMEA package on PyPI. The plausible names belong to other
+domains (`fmea` is an encryption algorithm; `pyrca` analyses concrete
+structures). In practice an FMEA is a spreadsheet with rules; the value lies in
+validating the schema and computing the indices consistently and auditably.
 
-Três esquemas de priorização, que NÃO são intercambiáveis:
+Three prioritization schemes, which are NOT interchangeable:
 
-1. RPN = S x O x D  (SAE J1739 / AIAG 4ª ed. — LEGADO)
-   Criticado com razão: 1x10x10 = 10x10x1 = 100, mas severidade 1 é irrelevante e
-   severidade 10 indetectável é crítica. Mantido para compatibilidade histórica.
+1. RPN = S x O x D  (SAE J1739 / AIAG 4th ed.; LEGACY)
+   Rightly criticized: 1x10x10 = 10x10x1 = 100, yet severity 1 is irrelevant
+   and an undetectable severity 10 is critical. Kept for historical
+   compatibility.
 
-2. AP — Action Priority (AIAG-VDA 1ª ed., 2019 — ATUAL)
-   Substitui o RPN por uma tabela de decisão S x O x D -> {H, M, L}. NÃO é uma
-   fórmula. Ver `action_priority()`: a tabela é carregada de arquivo, não
-   embutida aqui. Ver a docstring de `load_ap_table` para o porquê.
+2. AP, Action Priority (AIAG-VDA 1st ed., 2019; CURRENT)
+   Replaces the RPN with a decision table S x O x D -> {H, M, L}. It is NOT a
+   formula. See `score_ap()`: the table is loaded from a file, never embedded
+   here; the docstring of `load_ap_table` explains why.
 
-3. Criticality Number — MIL-STD-1629A, Task 102 (aeroespacial / defesa)
-   Quantitativo, não ordinal. Verificado contra o texto do próprio padrão em
-   `library/standards/mil_std_1629a.txt`, secoes 3.2.1.3 a 3.2.1.7:
+3. Criticality number, MIL-STD-1629A, Task 102 (aerospace / defense)
+   Quantitative, where the other two are ordinal. Checked against the text of
+   the standard, Task 102, paragraphs 3.2.1.3 to 3.2.1.7:
 
-       Cm = beta * alpha * lambda_p * t          (por modo de falha)
-       Cr = sum(Cm) sobre os modos do item       (por item)
+       Cm = beta * alpha * lambda_p * t          (per failure mode)
+       Cr = sum(Cm) over the item's modes        (per item)
 
-   onde beta = probabilidade condicional de perda de missão,
-        alpha = failure mode ratio (fração da taxa de falha devida a este modo),
-        lambda_p = taxa de falha da peça,
-        t = duração da fase da missão (horas ou ciclos).
+   where beta = conditional probability of mission loss,
+        alpha = failure mode ratio (fraction of the part failure rate due to
+                this mode),
+        lambda_p = part failure rate,
+        t = duration of the mission phase (hours or cycles).
 
-   Este é o elo com o lado quantitativo: lambda_p pode vir da Weibull Library.
+   This is the link to the quantitative side: lambda_p can come from Weibull
+   fits.
 """
 
 from __future__ import annotations
@@ -42,7 +45,7 @@ import numpy as np
 import pandas as pd
 
 # ---------------------------------------------------------------------------
-# Schema comum
+# Common schema
 # ---------------------------------------------------------------------------
 
 REQUIRED_COLUMNS = [
@@ -53,14 +56,14 @@ REQUIRED_COLUMNS = [
     "control",
     "severity",     # S, 1-10
     "occurrence",   # O, 1-10
-    "detection",    # D, 1-10 (10 = não detectável)
+    "detection",    # D, 1-10 (10 = undetectable)
 ]
 
 SCALE_COLUMNS = ["severity", "occurrence", "detection"]
 
 ActionPriority = Literal["H", "M", "L"]
 
-# MIL-STD-1629A, 4.4.3 — classificação de severidade (categorias, não 1-10).
+# MIL-STD-1629A, 4.4.3: severity classification (categories I-IV, no 1-10 scale).
 MIL_SEVERITY_CATEGORIES = {
     "I": "Catastrophic - may cause death or loss of the weapon system",
     "II": "Critical - severe injury, major damage, results in mission loss",
@@ -71,7 +74,7 @@ MIL_SEVERITY_CATEGORIES = {
 
 @dataclass
 class FMEAConfig:
-    """Limiares do RPN legado. Ajuste ao padrão da sua organização."""
+    """Thresholds for the legacy RPN. Adjust them to your organization's standard."""
 
     rpn_threshold: int = 100
     severity_critical: int = 9
@@ -80,11 +83,11 @@ class FMEAConfig:
 
 
 # ---------------------------------------------------------------------------
-# Validação
+# Validation
 # ---------------------------------------------------------------------------
 
 def validate(df: pd.DataFrame, cfg: FMEAConfig | None = None) -> pd.DataFrame:
-    """Valida schema e escalas. Levanta ValueError listando todos os problemas."""
+    """Validates schema and scales. Raises ValueError listing every problem found."""
     cfg = cfg or FMEAConfig()
     problems: list[str] = []
 
@@ -112,17 +115,17 @@ def validate(df: pd.DataFrame, cfg: FMEAConfig | None = None) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------------------
-# 1. RPN legado (SAE J1739)
+# 1. Legacy RPN (SAE J1739)
 # ---------------------------------------------------------------------------
 
 def score_rpn(df: pd.DataFrame, cfg: FMEAConfig | None = None) -> pd.DataFrame:
-    """RPN clássico. LEGADO: prefira `score_ap` para trabalho novo."""
+    """Classic RPN. LEGACY: prefer `score_ap` for new work."""
     cfg = cfg or FMEAConfig()
     validate(df, cfg)
 
     out = df.copy()
     out["rpn"] = out.severity * out.occurrence * out.detection
-    out["criticality_so"] = out.severity * out.occurrence  # ignora detecção
+    out["criticality_so"] = out.severity * out.occurrence  # ignores detection
 
     out["action_required"] = (out.rpn >= cfg.rpn_threshold) | (
         out.severity >= cfg.severity_critical
@@ -144,7 +147,7 @@ def score_rpn(df: pd.DataFrame, cfg: FMEAConfig | None = None) -> pd.DataFrame:
 # ---------------------------------------------------------------------------
 
 def ap_table_template() -> pd.DataFrame:
-    """CSV vazio com as 1000 combinações S x O x D, coluna `ap` em branco."""
+    """Empty table with all 1000 S x O x D combinations and a blank `ap` column."""
     rows = product(range(1, 11), repeat=3)
     df = pd.DataFrame(rows, columns=["severity", "occurrence", "detection"])
     df["ap"] = ""
@@ -152,17 +155,19 @@ def ap_table_template() -> pd.DataFrame:
 
 
 def load_ap_table(path: str | Path) -> dict[tuple[int, int, int], str]:
-    """Carrega a tabela AP de um CSV com colunas severity, occurrence, detection, ap.
+    """Loads the AP table from a CSV with columns severity, occurrence, detection, ap.
 
-    Por que a tabela NÃO está embutida neste arquivo:
+    Why the table is NOT embedded in this file:
 
-      - Ela tem 1000 células e é publicada no manual AIAG-VDA FMEA (1ª ed., 2019),
-        que é material licenciado. Transcrevê-la de memória é irresponsável:
-        uma única célula errada inverte a prioridade de uma ação de segurança.
-      - Organizações frequentemente customizam a tabela.
+      - It has 1000 cells and is published in the AIAG-VDA FMEA Handbook
+        (1st ed., 2019), which is licensed material. Transcribing it from memory
+        would be irresponsible: a single wrong cell flips the priority of a
+        safety action.
+      - Organizations often customize the table.
 
-    Preencha `templates/fmea/aiag_vda_ap_table.csv` a partir do seu exemplar do
-    manual. `validate_ap_table` checa completude e monotonicidade depois.
+    Write `ap_table_template()` to CSV and fill the `ap` column from your copy
+    of the handbook. `validate_ap_table` then checks completeness and
+    monotonicity.
     """
     df = pd.read_csv(path)
     need = {"severity", "occurrence", "detection", "ap"}
@@ -180,11 +185,11 @@ def load_ap_table(path: str | Path) -> dict[tuple[int, int, int], str]:
 
 
 def validate_ap_table(table: dict[tuple[int, int, int], str]) -> None:
-    """Checa completude (1000 células) e monotonicidade.
+    """Checks completeness (1000 cells) and monotonicity.
 
-    Monotonicidade: aumentar S, O ou D — mantendo os outros dois fixos — nunca
-    pode DIMINUIR a prioridade de ação. Isso não prova que a tabela é a do
-    manual, mas pega erros de transcrição que trocam H por L.
+    Monotonicity: raising S, O or D, with the other two fixed, must never LOWER
+    the action priority. Passing this check does not prove the table matches
+    the handbook; it catches transcription errors that swap H and L.
     """
     rank = {"L": 0, "M": 1, "H": 2}
     expected = set(product(range(1, 11), repeat=3))
@@ -200,12 +205,12 @@ def validate_ap_table(table: dict[tuple[int, int, int], str]) -> None:
                 violations.append(((s, o, d), table[(s, o, d)], nxt, table[nxt]))
     if violations:
         raise ValueError(
-            f"AP table is not monotonic at {len(violations)} pontos, ex.: {violations[:3]}"
+            f"AP table is not monotonic at {len(violations)} points, e.g. {violations[:3]}"
         )
 
 
 def score_ap(df: pd.DataFrame, table: dict[tuple[int, int, int], str]) -> pd.DataFrame:
-    """Atribui AP (H/M/L) por linha, via lookup. Ordena por prioridade."""
+    """Assigns AP (H/M/L) to each row by table lookup. Sorts by priority."""
     validate(df)
     out = df.copy()
 
@@ -228,10 +233,10 @@ def score_ap(df: pd.DataFrame, table: dict[tuple[int, int, int], str]) -> pd.Dat
 def failure_mode_criticality(beta, alpha, lambda_p, t):
     """Cm = beta * alpha * lambda_p * t   (MIL-STD-1629A, 3.2.1.6).
 
-    beta     : probabilidade condicional de perda de missão, 0..1
-    alpha    : failure mode ratio, 0..1 (soma dos modos de um item = 1)
-    lambda_p : taxa de falha da peça (falhas por hora ou por ciclo)
-    t        : duração da fase da missão (mesma unidade de lambda_p)
+    beta     : conditional probability of mission loss, 0..1
+    alpha    : failure mode ratio, 0..1 (an item's modes sum to 1)
+    lambda_p : part failure rate (failures per hour or per cycle)
+    t        : duration of the mission phase (same time unit as lambda_p)
     """
     beta = np.asarray(beta, dtype=float)
     alpha = np.asarray(alpha, dtype=float)
@@ -243,11 +248,11 @@ def failure_mode_criticality(beta, alpha, lambda_p, t):
 
 
 def item_criticality(df: pd.DataFrame, group: str = "item") -> pd.DataFrame:
-    """Cr = soma dos Cm dos modos do item, por classificação de severidade.
+    """Cr = sum of the Cm of the item's modes, per severity classification.
 
-    Espera colunas: item, severity_category, beta, alpha, lambda_p, t.
-    O padrão soma Cm dentro de uma MESMA categoria de severidade — somar entre
-    categorias mistura consequências incomparáveis.
+    Expects columns: item, severity_category, beta, alpha, lambda_p, t.
+    The standard sums Cm within ONE severity category; summing across
+    categories would mix consequences that cannot be compared.
     """
     need = {"item", "severity_category", "beta", "alpha", "lambda_p", "t"}
     if not need.issubset(df.columns):
@@ -260,13 +265,13 @@ def item_criticality(df: pd.DataFrame, group: str = "item") -> pd.DataFrame:
     out = df.copy()
     out["cm"] = failure_mode_criticality(out.beta, out.alpha, out.lambda_p, out.t)
 
-    # Checagem física: os alphas dos modos de um item devem somar 1.
+    # Physical check: the alphas of an item's modes must sum to 1.
     sums = out.groupby(group).alpha.sum()
     off = sums[(sums - 1.0).abs() > 1e-6]
     if len(off):
         raise ValueError(
             "failure mode ratios (alpha) do not sum to 1 for: "
-            + ", ".join(f"{k} (soma={v:.4f})" for k, v in off.items())
+            + ", ".join(f"{k} (sum={v:.4f})" for k, v in off.items())
         )
 
     return (
@@ -278,5 +283,5 @@ def item_criticality(df: pd.DataFrame, group: str = "item") -> pd.DataFrame:
 
 
 def template() -> pd.DataFrame:
-    """Planilha FMEA vazia com o schema correto."""
+    """Empty FMEA worksheet with the correct schema."""
     return pd.DataFrame(columns=REQUIRED_COLUMNS)
