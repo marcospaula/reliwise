@@ -4,6 +4,9 @@ Benard (eq. 2-6):    median rank = (i - 0.3) / (N + 0.4)
 Auth/Johnson (2-5):  adjusted rank = [rev * prev + (N + 1)] / (rev + 1)
 
 `rev` is the reverse rank and `prev` the adjusted rank of the previous failure.
+The adjustment method is Leonard Johnson's (The Statistical Treatment of
+Fatigue Experiments, 1964); eq. 2-5 is Drew Auth's simplification of Johnson's
+formula, which the handbook says "gives exactly the same adjustment".
 With suspensions, `i` in Benard's equation is the *adjusted* rank, not the raw
 rank.
 """
@@ -36,7 +39,7 @@ def bernard_median_rank(i, n: int) -> np.ndarray:
 
 
 def adjusted_ranks(failures, right_censored=()) -> tuple[np.ndarray, np.ndarray]:
-    """Auth/Johnson adjusted ranks for data with suspensions.
+    """Johnson adjusted ranks for data with suspensions, via Auth's eq. 2-5.
 
     Returns (sorted failure ages, adjusted ranks). Suspensions get no rank of
     their own — they only push the ranks of the failures that follow them
