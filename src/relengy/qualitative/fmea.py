@@ -134,8 +134,8 @@ def score_rpn(df: pd.DataFrame, cfg: FMEAConfig | None = None) -> pd.DataFrame:
     hi_rpn = out.rpn >= cfg.rpn_threshold
     hi_sev = out.severity >= cfg.severity_critical
     out.loc[hi_rpn, "driver"] = "RPN"
-    out.loc[hi_sev, "driver"] = "severidade"
-    out.loc[hi_rpn & hi_sev, "driver"] = "RPN + severidade"
+    out.loc[hi_sev, "driver"] = "severity"
+    out.loc[hi_rpn & hi_sev, "driver"] = "RPN + severity"
 
     return out.sort_values(
         ["action_required", "severity", "rpn"], ascending=[False, False, False]

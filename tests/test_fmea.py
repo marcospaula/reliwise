@@ -37,7 +37,7 @@ def test_rpn_and_severity_override():
     assert r.loc["vazamento", "rpn"] == 7 * 3 * 5   # 105 -> acima do limiar
     assert r.loc["travamento", "rpn"] == 9 * 2 * 8  # 144
     # travamento tem S=9: severidade dispara acao mesmo se RPN fosse baixo
-    assert r.loc["travamento", "driver"] == "RPN + severidade"
+    assert r.loc["travamento", "driver"] == "RPN + severity"
     # valvula: RPN = 60, S = 4 -> sem acao
     assert not r.loc["nao abre", "action_required"]
 
