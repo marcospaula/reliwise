@@ -147,7 +147,7 @@ def decode(coded, low: float, high: float) -> np.ndarray:
 
 
 def pareto_of_effects(effects: pd.DataFrame, top: int = 10) -> pd.DataFrame:
-    """Sorts by |effect|. The standard reading: a few factors dominate."""
+    """Sorts by abs(effect). The standard reading: a few factors dominate."""
     return effects.reindex(effects.effect.abs().sort_values(ascending=False).index).head(top)
 
 

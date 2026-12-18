@@ -24,11 +24,13 @@ Three prioritization schemes, which are NOT interchangeable:
        Cm = beta * alpha * lambda_p * t          (per failure mode)
        Cr = sum(Cm) over the item's modes        (per item)
 
-   where beta = conditional probability of mission loss,
-        alpha = failure mode ratio (fraction of the part failure rate due to
-                this mode),
-        lambda_p = part failure rate,
-        t = duration of the mission phase (hours or cycles).
+   with::
+
+       beta     = conditional probability of mission loss
+       alpha    = failure mode ratio (fraction of the part failure rate
+                  due to this mode)
+       lambda_p = part failure rate
+       t        = duration of the mission phase (hours or cycles)
 
    This is the link to the quantitative side: lambda_p can come from Weibull
    fits.

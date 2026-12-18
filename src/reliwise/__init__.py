@@ -5,9 +5,7 @@ Subpackages:
     qualitative   fmea, fta
     io            censoring
     report        one description, two documents (Markdown + Word)
-
-Docstrings are in Portuguese; identifiers and the public API are in English.
-Translation is in progress — see the README.
+    plot          Weibull paper (MRR + MLE), Crow-AMSAA, RBD; needs reliwise[plot]
 """
 
 __version__ = "0.1.0"

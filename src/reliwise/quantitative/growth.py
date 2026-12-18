@@ -6,11 +6,13 @@ corrected as it runs, not the ages of independent items until they fail.
 
 ⚠ **The Crow-AMSAA β is NOT the Weibull β.** Same symbol, opposite meaning:
 
-| β | Weibull (LDA) | Crow-AMSAA (NHPP) |
-|---|---|---|
-| β < 1 | infant mortality (bad) | **reliability growing** (good) |
-| β = 1 | random failures | homogeneous Poisson: no growth |
-| β > 1 | wear-out | **reliability worsening** |
+=====  ======================  ==============================
+β      Weibull (LDA)           Crow-AMSAA (NHPP)
+=====  ======================  ==============================
+β < 1  infant mortality (bad)  **reliability growing** (good)
+β = 1  random failures         homogeneous Poisson: no growth
+β > 1  wear-out                **reliability worsening**
+=====  ======================  ==============================
 
 The failure intensity is ρ(T) = λ·β·T^(β−1). With β < 1 it decreases — the system
 is improving. This is the most common confusion when reading the two chapters

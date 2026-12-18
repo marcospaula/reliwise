@@ -42,11 +42,13 @@ dependencies = [
 doe = ["pyDOE3>=1.0"]           # quantitative.doe
 docx = ["python-docx>=1.1"]     # report.to_docx  (to_markdown não precisa)
 plot = ["matplotlib>=3.7"]      # reliwise.plot
+docs = ["reliwise[plot]", "sphinx>=7", "sphinx-rtd-theme>=2", "myst-parser>=3"]
 all = ["reliwise[doe,docx,plot]"]
 dev = ["reliwise[doe,docx,plot]", "pytest>=8", "ruff>=0.6"]
 
 [project.urls]
 Homepage = "https://github.com/marcospaula/reliwise"
+Documentation = "https://marcospaula.github.io/reliwise/"
 Issues = "https://github.com/marcospaula/reliwise/issues"
 
 [tool.hatch.build.targets.wheel]
