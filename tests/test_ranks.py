@@ -10,6 +10,7 @@ import pytest
 from relengy.io.censoring import split_signed
 from relengy.quantitative.ranks import (
     adjusted_ranks,
+    benard_median_rank,
     bernard_median_rank,
     median_ranks_with_suspensions,
 )
@@ -22,7 +23,7 @@ EXPECTED_ADJ = [1.125, 2.438, 3.750, 5.063, 6.375]
 
 # Tabela 2-3, coluna "Median Rank", como IMPRESSA no livro.
 # O segundo valor (25.5) está errado no livro: com adjusted rank 2.4375 e N=8,
-# Bernard dá (2.4375 - 0.3)/8.4 = 25.446%, que arredonda para 25.4 e não 25.5.
+# Benard dá (2.4375 - 0.3)/8.4 = 25.446%, que arredonda para 25.4 e não 25.5.
 # Os outros quatro conferem. Erratum tipográfico (ou ruído de OCR: 4 lido como 5).
 # Mantemos o valor do livro visível e testamos contra o valor correto.
 BOOK_MR_PCT = [9.8, 25.5, 41.1, 56.7, 72.3]
@@ -51,9 +52,9 @@ def test_book_table_2_3_has_a_rounding_erratum():
     assert BOOK_MR_PCT[i] == 25.5  # o que está impresso, e que não reproduzimos
 
 
-def test_bernard_worked_example_from_page_2_8():
+def test_benard_worked_example_from_page_2_8():
     """O livro: adjusted rank 1.125, N=8 -> 9.82%."""
-    assert bernard_median_rank(1.125, 8) * 100 == pytest.approx(9.82, abs=0.01)
+    assert benard_median_rank(1.125, 8) * 100 == pytest.approx(9.82, abs=0.01)
 
 
 def test_suspensions_do_not_shift_ranks_before_they_occur():
@@ -80,3 +81,10 @@ def test_split_signed_roundtrip():
 def test_split_signed_rejects_zero():
     with pytest.raises(ValueError, match="ambiguous"):
         split_signed([100, 0, -50])
+
+
+def test_bernard_alias_is_deprecated_but_still_works():
+    """O nome antigo (grafia errada, #9) continua funcionando, com aviso."""
+    with pytest.warns(DeprecationWarning, match="benard_median_rank"):
+        old = bernard_median_rank(1.125, 8)
+    assert old == benard_median_rank(1.125, 8)

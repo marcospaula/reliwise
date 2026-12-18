@@ -4,7 +4,7 @@
 **Texto pesquisável:** `library/books/abernethy-nwh-5ed.txt` (~21.5k linhas)
 
 > **Aviso sobre o OCR.** O PDF foi digitalizado com Acrobat Paper Capture. O texto tem
-> ruído sistemático: `cOlTection` → *correction*, `fonnula` → *formula*, `Benard` → *Bernard*,
+> ruído sistemático: `cOlTection` → *correction*, `fonnula` → *formula*,
 > `11 is` → *It is*, e **`to` frequentemente significa `t₀`**. Ao citar o livro, confira a
 > página no PDF. Ao fazer `grep`, use padrões tolerantes.
 
@@ -65,12 +65,12 @@ seguido de *"steep line followed by shallow line indicates a batch problem"*.
 
 O pacote `predictr` implementa MRR **com correção de viés**, cobrindo o RBA do cap. 5.
 
-### 3. Median rank via aproximação de Bernard
+### 3. Median rank via aproximação de Benard
 
 Equação (2-6), linha 1782:
 
 ```
-Median Rank de Bernard = (i - 0.3) / (N + 0.4)
+Median Rank de Benard = (i - 0.3) / (N + 0.4)
 ```
 
 Precisão declarada (linha 1779): **~1% para N = 5 e 0.1% para N = 50**.
@@ -82,7 +82,7 @@ o *adjusted rank* pela fórmula de Auth/Leonard Johnson (eq. 2-5, linha 1752):
 Adjusted Rank = [ (Reverse Rank) × (Previous Adjusted Rank) + (N + 1) ] / (Reverse Rank + 1)
 ```
 
-e só então o adjusted rank entra em Bernard. Exemplo do livro (linha 1795): adjusted
+e só então o adjusted rank entra em Benard. Exemplo do livro (linha 1795): adjusted
 rank 1.125 com N=8 → `(1.125 - 0.3) × 100 / (8 + 0.4)` = **9.82%**.
 
 > Suspensões **aumentam η** (seção 2.11). Ignorá-las enviesa a vida para baixo.

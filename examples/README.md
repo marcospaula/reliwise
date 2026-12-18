@@ -111,7 +111,7 @@ though none of the five did.
 
 ### Cross-check against the course's Weibull-paper solution
 
-- **Median ranks match exactly.** relengy's `bernard_median_rank`, `(j−0.3)/(n+0.4)`,
+- **Median ranks match exactly.** relengy's `benard_median_rank`, `(j−0.3)/(n+0.4)`,
   reproduces the course table to the decimal (12.96 · 31.48 · 50.00 · 68.51 · 87.03).
 - **The graphical read-offs are internally inconsistent.** The course read β=3.0,
   η=16,000 and F(8,000)=6% off one hand-drawn line — but β=3.0 & η=16,000 recompute

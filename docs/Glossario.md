@@ -3,7 +3,7 @@
 # Glossário
 
 **Adjusted rank** — rank corrigido pela presença de suspensões (fórmula de
-Auth/Leonard Johnson). Entra na aproximação de Bernard no lugar do rank bruto.
+Auth/Leonard Johnson). Entra na aproximação de Benard no lugar do rank bruto.
 
 **ALT** — *Accelerated Life Testing*. Ensaio sob estresse elevado (temperatura,
 carga, tensão) para induzir falhas mais rápido, extrapolando para condição normal
@@ -17,7 +17,7 @@ S×O×D → {H, M, L}, não fórmula.
 **Batch problem** — lotes com qualidade distinta misturados na amostra. Sinal:
 β_MLE ≪ β_MRR, ou reta íngreme seguida de reta rasa no gráfico.
 
-**Bernard (aproximação de)** — median rank ≈ (i − 0.3)/(N + 0.4). Precisa a ~1%
+**Benard (aproximação de)** — median rank ≈ (i − 0.3)/(N + 0.4). Precisa a ~1%
 para N = 5 e 0.1% para N = 50.
 
 **β (beta)** — parâmetro de **forma** da Weibull. Diz *como* o item falha.

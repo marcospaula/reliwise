@@ -1,21 +1,38 @@
 """Median ranks with suspensions — New Weibull Handbook, ch. 2.9-2.11.
 
-Bernard (eq. 2-6):   median rank = (i - 0.3) / (N + 0.4)
+Benard (eq. 2-6):    median rank = (i - 0.3) / (N + 0.4)
 Auth/Johnson (2-5):  adjusted rank = [rev * prev + (N + 1)] / (rev + 1)
 
 `rev` is the reverse rank and `prev` the adjusted rank of the previous failure.
-With suspensions, `i` in Bernard's equation is the *adjusted* rank, not the raw
+With suspensions, `i` in Benard's equation is the *adjusted* rank, not the raw
 rank.
 """
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 
 
-def bernard_median_rank(i, n: int) -> np.ndarray:
-    """Bernard's approximation. Accurate to ~1% for n=5 and ~0.1% for n=50."""
+def benard_median_rank(i, n: int) -> np.ndarray:
+    """Benard's approximation. Accurate to ~1% for n=5 and ~0.1% for n=50.
+
+    Benard & Bos-Levenbach (1953), "The Plotting of Observations on Probability
+    Paper", Statistica Neerlandica 7, 163-173, as cited in the New Weibull
+    Handbook (5th ed.), whose text spells the name "Benard".
+    """
     return (np.asarray(i, dtype=float) - 0.3) / (n + 0.4)
+
+
+def bernard_median_rank(i, n: int) -> np.ndarray:
+    """Deprecated misspelling of :func:`benard_median_rank`."""
+    warnings.warn(
+        "bernard_median_rank is deprecated; use benard_median_rank (the method is Benard's, 1953)",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return benard_median_rank(i, n)
 
 
 def adjusted_ranks(failures, right_censored=()) -> tuple[np.ndarray, np.ndarray]:
@@ -54,4 +71,4 @@ def median_ranks_with_suspensions(failures, right_censored=()):
     """Convenience: returns (ages, median ranks as a fraction) ready to plot."""
     n = len(failures) + len(right_censored)
     ages, adj = adjusted_ranks(failures, right_censored)
-    return ages, bernard_median_rank(adj, n)
+    return ages, benard_median_rank(adj, n)

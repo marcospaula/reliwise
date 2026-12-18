@@ -26,7 +26,7 @@ import numpy as np
 
 from relengy.qualitative.fta import weibull_cdf
 from relengy.quantitative.fitting import fit_diagnostic
-from relengy.quantitative.ranks import bernard_median_rank
+from relengy.quantitative.ranks import benard_median_rank
 
 SPEC_CYCLES = 8000
 FAILURES = [10263, 12187, 16908, 18042, 23271]
@@ -62,8 +62,8 @@ def main() -> None:
     print("CROSS-CHECK vs the course's Weibull-paper solution")
     print("-" * 74)
 
-    print("  Median ranks — relengy bernard_median_rank vs the course table:")
-    ranks = bernard_median_rank(np.arange(1, len(FAILURES) + 1), len(FAILURES)) * 100
+    print("  Median ranks — relengy benard_median_rank vs the course table:")
+    ranks = benard_median_rank(np.arange(1, len(FAILURES) + 1), len(FAILURES)) * 100
     course_ranks = [12.96, 31.48, 50.00, 68.51, 87.03]
     for i, (t, a, b) in enumerate(zip(FAILURES, ranks, course_ranks), 1):
         print(f"    {i}deg {t:>6,}:  relengy {a:6.2f}%   course {b:6.2f}%")
