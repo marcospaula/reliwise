@@ -1,28 +1,29 @@
-"""RBD — Reliability Block Diagrams e medidas de importância.
+"""RBD: Reliability Block Diagrams and importance measures.
 
-Lacuna real: o pacote `reliability` cobre LDA, ALT e sistemas reparáveis, mas
-**não tem RBD**. Este módulo preenche.
+The gap this fills: the `reliability` package covers life data analysis, ALT
+and repairable systems, but **has no RBD**.
 
-Configurações (ReliaWiki, *RBDs and Analytical System Reliability*):
+Configurations (ReliaWiki, *RBDs and Analytical System Reliability*):
 
-    Série     R = Π Rᵢ                     todos precisam funcionar
-    Paralelo  R = 1 − Π (1 − Rᵢ)           basta um funcionar
-    k-de-n    ao menos k dos n funcionam   (paralelo é 1-de-n; série é n-de-n)
+    Series     R = Π Rᵢ                    every block must work
+    Parallel   R = 1 − Π (1 − Rᵢ)          one working block is enough
+    k-out-of-n at least k of the n work    (parallel is 1-out-of-n; series is n-out-of-n)
 
-**Importância de Birnbaum** = ∂R_sys/∂Rᵢ — quanto a confiabilidade do sistema
-muda por unidade de mudança no componente i. Calculada exatamente por decomposição
-pivotal, sem derivada numérica:
+**Birnbaum importance** = ∂R_sys/∂Rᵢ: how much system reliability changes per
+unit change in the reliability of component i. Computed exactly by pivotal
+decomposition, with no numerical derivative:
 
     R_sys = Rᵢ·R_sys(Rᵢ=1) + (1−Rᵢ)·R_sys(Rᵢ=0)
     ⟹ ∂R_sys/∂Rᵢ = R_sys(Rᵢ=1) − R_sys(Rᵢ=0)
 
-Note que Birnbaum **não depende de Rᵢ**. Um componente já muito confiável pode ter
-Birnbaum alto: ele mede o *potencial* estrutural, não onde está o risco atual. Para
-priorizar melhoria use `criticality_importance`, que pondera pelo estado atual.
+Birnbaum importance **does not depend on Rᵢ**, so a component that is already
+highly reliable can still score high. It measures structural *potential*. It
+says nothing about where the risk lies today. To prioritize improvements, use
+`criticality_importance`, which weights Birnbaum by the current state.
 
-⚠ Assume componentes **independentes**, como toda álgebra de RBD. Sob causa comum
-o resultado deixa de valer, e a saída é modelar a dependência explicitamente —
-com uma rede bayesiana, ou com um fator de causa comum (beta-factor).
+⚠ Assumes **independent** components, as all RBD algebra does. Under common
+cause the results no longer hold; model the dependence explicitly instead,
+with a Bayesian network or a common-cause factor (beta-factor model).
 """
 
 from __future__ import annotations
@@ -33,7 +34,7 @@ from typing import Sequence
 
 
 class Node:
-    """Base. Um RBD é uma árvore de Series/Parallel/KooN com folhas Component."""
+    """Base class. An RBD is a tree of Series/Parallel/KooN nodes with Component leaves."""
 
     def reliability(self, r: dict[str, float]) -> float:
         raise NotImplementedError
@@ -96,11 +97,11 @@ class Parallel(Node):
 
 @dataclass(frozen=True)
 class KooN(Node):
-    """k-de-n: o sistema funciona se ao menos `k` dos `n` blocos funcionarem.
+    """k-out-of-n: the system works if at least `k` of its `n` blocks work.
 
-    Para blocos com confiabilidades diferentes não há fórmula fechada simples;
-    usamos programação dinâmica sobre a distribuição do número de blocos ativos
-    (Poisson-binomial). Exato, O(n²).
+    When the blocks have different reliabilities there is no simple closed
+    form, so we use dynamic programming over the distribution of the number of
+    working blocks (Poisson binomial). Exact, O(n²).
     """
 
     k: int
@@ -117,7 +118,7 @@ class KooN(Node):
 
     def reliability(self, r: dict[str, float]) -> float:
         probs = [c.reliability(r) for c in self.children]
-        # dist[j] = P(exatamente j blocos funcionando)
+        # dist[j] = P(exactly j blocks working)
         dist = [1.0]
         for p in probs:
             nxt = [0.0] * (len(dist) + 1)
@@ -132,7 +133,7 @@ class KooN(Node):
 
 
 # ---------------------------------------------------------------------------
-# Medidas de importância
+# Importance measures
 # ---------------------------------------------------------------------------
 
 def _with(r: dict[str, float], name: str, value: float) -> dict[str, float]:
@@ -142,9 +143,10 @@ def _with(r: dict[str, float], name: str, value: float) -> dict[str, float]:
 
 
 def birnbaum_importance(system: Node, r: dict[str, float]) -> dict[str, float]:
-    """∂R_sys/∂Rᵢ por decomposição pivotal. Exato, sem derivada numérica.
+    """∂R_sys/∂Rᵢ by pivotal decomposition. Exact, with no numerical derivative.
 
-    Não depende de Rᵢ. Mede potencial estrutural, não risco atual.
+    Independent of Rᵢ. It measures structural potential; for current risk, use
+    `criticality_importance`.
     """
     _validate(system, r)
     return {
@@ -157,9 +159,9 @@ def birnbaum_importance(system: Node, r: dict[str, float]) -> dict[str, float]:
 def criticality_importance(system: Node, r: dict[str, float]) -> dict[str, float]:
     """I_C(i) = I_B(i) · (1 − Rᵢ) / (1 − R_sys).
 
-    Probabilidade de que o componente i esteja falhado **e** seja o responsável
-    pela falha do sistema, dado que o sistema falhou. É a medida certa para
-    priorizar onde investir: pondera o potencial (Birnbaum) pelo estado atual.
+    Probability that component i has failed **and** caused the system failure,
+    given that the system has failed. Use it to prioritize where to invest: it
+    weights the structural potential (Birnbaum) by the current state.
     """
     _validate(system, r)
     r_sys = system.reliability(r)
@@ -182,11 +184,11 @@ def _validate(system: Node, r: dict[str, float]) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Ponte com a Weibull Library
+# Bridge from Weibull fits
 # ---------------------------------------------------------------------------
 
 def weibull_reliability(t: float, beta: float, eta: float) -> float:
-    """R(t) = e^(−(t/η)^β). Alimenta o RBD a partir dos ajustes."""
+    """R(t) = e^(−(t/η)^β). Feeds the RBD from Weibull fits."""
     if t < 0:
         raise ValueError("t < 0")
     if beta <= 0 or eta <= 0:
@@ -195,13 +197,13 @@ def weibull_reliability(t: float, beta: float, eta: float) -> float:
 
 
 def reliabilities_at(t: float, params: dict[str, tuple[float, float]]) -> dict[str, float]:
-    """Converte {componente: (beta, eta)} em {componente: R(t)}."""
+    """Converts {component: (beta, eta)} into {component: R(t)}."""
     return {n: weibull_reliability(t, b, e) for n, (b, e) in params.items()}
 
 
 def mission_reliability(system: Node, t: float,
                         params: dict[str, tuple[float, float]]) -> float:
-    """R_sys(t) a partir dos β/η de cada componente."""
+    """R_sys(t) from the β/η of each component."""
     return system.reliability(reliabilities_at(t, params))
 
 
