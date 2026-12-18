@@ -1,21 +1,21 @@
-"""DOE — Delineamento de Experimentos.
+"""DOE: Design of Experiments.
 
-Convenção: fatores em **unidades codificadas ±1**, sempre. Não 0/1.
-Com ±1 as colunas de efeitos principais e interações são ortogonais, os efeitos
-são estimados independentemente, e o efeito de um fator é simplesmente a diferença
-entre a média no nível alto e a média no nível baixo. `pyDOE3.fullfact` devolve
-0/1, então convertemos.
+Convention: factors are always in **coded units, ±1** (never 0/1). With ±1,
+the main-effect and interaction columns are orthogonal, the effects are
+estimated independently, and a factor's effect is simply the mean response at
+the high level minus the mean at the low level. `pyDOE3.fullfact` returns 0/1,
+so we convert.
 
-Relação que confunde muita gente:
+A relationship that confuses many people:
 
-    efeito = 2 x coeficiente da regressão
+    effect = 2 x regression coefficient
 
-O efeito é a mudança em y ao ir de -1 a +1 (duas unidades codificadas); o
-coeficiente é a mudança por unidade. Ambos são reportados por `effects_table`.
+The effect is the change in y from -1 to +1 (two coded units); the coefficient
+is the change per unit. `effects_table` reports both.
 
-Conexão com confiabilidade: DOE planeja **ensaios acelerados de vida (ALT)** —
-quais combinações de estresse (temperatura, carga, tensão) rodar, e com que
-resolução as interações podem ser separadas dos efeitos principais.
+Link to reliability: DOE plans **accelerated life tests (ALT)**: which stress
+combinations (temperature, load, voltage) to run, and at what resolution the
+interactions can be separated from the main effects.
 """
 
 from __future__ import annotations
@@ -29,23 +29,25 @@ from pyDOE3 import ccdesign, fracfact, ff2n, pbdesign
 
 
 # ---------------------------------------------------------------------------
-# Geradores de matriz de projeto
+# Design matrix generators
 # ---------------------------------------------------------------------------
 
 def full_factorial(names: list[str]) -> pd.DataFrame:
-    """Fatorial completo 2^k em ±1. Custa 2^k corridas."""
+    """Full 2^k factorial in ±1. Costs 2^k runs."""
     m = ff2n(len(names))
     return pd.DataFrame(m, columns=names)
 
 
 def fractional_factorial(generator: str) -> pd.DataFrame:
-    """Fatorial fracionário 2^(k-p) a partir da string geradora do pyDOE3.
+    """Fractional 2^(k-p) factorial from a pyDOE3 generator string.
 
-    Ex.: `fractional_factorial("a b c abc")` dá um 2^(4-1) — 8 corridas, 4 fatores,
-    onde o 4º fator é confundido (aliased) com a interação tripla ABC.
+    E.g. `fractional_factorial("a b c abc")` gives a 2^(4-1) design: 8 runs,
+    4 factors, with the 4th factor aliased with the three-factor interaction ABC.
 
-    Fracionar não é de graça: você troca corridas por **confundimento**. Use
-    `resolution()` para saber o que ficou misturado com o quê.
+    Fractionating has a price: fewer runs are paid for with **aliasing**. The
+    generator string states it: "abc" means D = ABC, so the defining relation
+    is I = ABCD (resolution IV), and each main effect is aliased with a
+    three-factor interaction.
     """
     m = fracfact(generator)
     names = generator.split()
@@ -54,10 +56,10 @@ def fractional_factorial(generator: str) -> pd.DataFrame:
 
 
 def plackett_burman(n_factors: int) -> pd.DataFrame:
-    """Plackett-Burman: triagem de muitos fatores com poucas corridas.
+    """Plackett-Burman: screening many factors with few runs.
 
-    Resolução III — efeitos principais confundidos com interações de 2 fatores.
-    Serve para **peneirar** quais fatores importam, nunca para modelar interações.
+    Resolution III: main effects are aliased with two-factor interactions.
+    Use it to **screen** which factors matter; it cannot model interactions.
     """
     m = pbdesign(n_factors)
     return pd.DataFrame(m[:, :n_factors], columns=[f"x{i+1}" for i in range(n_factors)])
@@ -65,17 +67,19 @@ def plackett_burman(n_factors: int) -> pd.DataFrame:
 
 def central_composite(n_factors: int, alpha: str = "orthogonal",
                       face: str = "circumscribed") -> pd.DataFrame:
-    """Central Composite Design (RSM) — permite ajustar curvatura (termos quadráticos).
+    """Central Composite Design (RSM): fits curvature (quadratic terms).
 
-    Fatorial 2^k não detecta curvatura: com apenas dois níveis, todo fator é uma
-    reta. O CCD adiciona pontos axiais e centrais para estimar o termo quadrático.
+    A 2^k factorial cannot estimate curvature: with only two levels, every
+    factor is a straight line (center points can reveal that curvature exists,
+    but not which factor causes it). The CCD adds axial and center points to
+    estimate the quadratic terms.
     """
     m = ccdesign(n_factors, center=(1, 1), alpha=alpha, face=face)
     return pd.DataFrame(m, columns=[f"x{i+1}" for i in range(n_factors)])
 
 
 # ---------------------------------------------------------------------------
-# Análise de efeitos
+# Effects analysis
 # ---------------------------------------------------------------------------
 
 @dataclass
@@ -94,9 +98,9 @@ def _interaction_column(design: pd.DataFrame, cols: tuple[str, ...]) -> np.ndarr
 
 
 def effects_table(design: pd.DataFrame, response, max_order: int = 2) -> pd.DataFrame:
-    """Efeitos principais e interações até `max_order`, em design ±1 balanceado.
+    """Main effects and interactions up to `max_order`, for a balanced ±1 design.
 
-    effect = média(y | coluna = +1) - média(y | coluna = -1)
+    effect = mean(y | column = +1) - mean(y | column = -1)
     coefficient = effect / 2
     """
     y = np.asarray(response, dtype=float)
@@ -117,7 +121,7 @@ def effects_table(design: pd.DataFrame, response, max_order: int = 2) -> pd.Data
             col = _interaction_column(design, combo)
             hi, lo = y[col > 0], y[col < 0]
             if len(hi) == 0 or len(lo) == 0:
-                continue  # coluna degenerada (confundida com a média)
+                continue  # degenerate column (aliased with the mean)
             eff = hi.mean() - lo.mean()
             rows.append(Effect(":".join(combo), eff, eff / 2, order))
 
@@ -127,7 +131,7 @@ def effects_table(design: pd.DataFrame, response, max_order: int = 2) -> pd.Data
 
 
 def code(values, low: float, high: float) -> np.ndarray:
-    """Converte unidades naturais para ±1. O centro vira 0."""
+    """Converts natural units to ±1. The center maps to 0."""
     values = np.asarray(values, dtype=float)
     if high == low:
         raise ValueError("high and low cannot be equal")
@@ -136,19 +140,22 @@ def code(values, low: float, high: float) -> np.ndarray:
 
 
 def decode(coded, low: float, high: float) -> np.ndarray:
-    """Inverso de `code`."""
+    """Inverse of `code`."""
     coded = np.asarray(coded, dtype=float)
     mid, half = (high + low) / 2.0, (high - low) / 2.0
     return coded * half + mid
 
 
 def pareto_of_effects(effects: pd.DataFrame, top: int = 10) -> pd.DataFrame:
-    """Ordena por |efeito|. É a leitura padrão: poucos fatores dominam."""
+    """Sorts by |effect|. The standard reading: a few factors dominate."""
     return effects.reindex(effects.effect.abs().sort_values(ascending=False).index).head(top)
 
 
 def is_orthogonal(design: pd.DataFrame) -> bool:
-    """Colunas ortogonais <=> X'X é diagonal. Se não for, os efeitos se contaminam."""
+    """Orthogonal columns <=> X'X is diagonal.
+
+    Otherwise the effect estimates contaminate each other.
+    """
     x = design.to_numpy(dtype=float)
     gram = x.T @ x
     return np.allclose(gram, np.diag(np.diag(gram)))
