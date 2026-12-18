@@ -9,7 +9,7 @@
 <p align="center">
   <a href="https://github.com/marcospaula/reliwise/actions/workflows/ci.yml"><img src="https://github.com/marcospaula/reliwise/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://marcospaula.github.io/reliwise/"><img src="https://github.com/marcospaula/reliwise/actions/workflows/docs.yml/badge.svg" alt="Docs"></a>
-  <a href="https://pypi.org/project/reliwise/"><img src="https://img.shields.io/pypi/v/reliwise.svg" alt="PyPI"></a>
+  <a href="https://pypi.org/project/reliwise/"><img src="https://img.shields.io/pypi/v/reliwise?label=pypi" alt="PyPI"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="Python 3.11+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow.svg" alt="MIT license"></a>
 </p>
