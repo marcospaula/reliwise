@@ -8,4 +8,4 @@ Subpackages:
     plot          Weibull paper (MRR + MLE), Crow-AMSAA, RBD; needs reliwise[plot]
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"

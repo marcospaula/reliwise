@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/) (before 1.0, minor versions may
 change the API).
 
+## [0.1.1] - 2026-12-18
+
+Documentation only; the code is unchanged.
+
+### Changed
+- README: new PyPI badge URL, so the project page on PyPI shows the current
+  version.
+
 ## [0.1.0] - 2026-12-18
 
 First public release.
@@ -62,4 +70,5 @@ First public release.
 - `bernard_median_rank`: a misspelling kept as an alias of
   `benard_median_rank`; it emits `DeprecationWarning`.
 
+[0.1.1]: https://github.com/marcospaula/reliwise/releases/tag/v0.1.1
 [0.1.0]: https://github.com/marcospaula/reliwise/releases/tag/v0.1.0
