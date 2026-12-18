@@ -1,12 +1,13 @@
-"""Fault Tree Analysis: minimal cut sets e probabilidade do evento de topo.
+"""Fault Tree Analysis: minimal cut sets and top event probability.
 
-A ponte entre qualitativo e quantitativo. A árvore é qualitativa (estrutura lógica
-de como as falhas se combinam); os minimal cut sets são qualitativos (quais
-combinações mínimas causam o topo); a probabilidade do topo é quantitativa e pode
-ser alimentada por Weibull: P(basic event) = F(t) = 1 - exp(-(t/eta)^beta).
+The bridge between qualitative and quantitative analysis. The tree is
+qualitative (the logical structure of how failures combine); the minimal cut
+sets are qualitative (which minimal combinations cause the top event); the top
+event probability is quantitative and can be fed from Weibull fits:
+P(basic event) = F(t) = 1 - exp(-(t/eta)^beta).
 
-Implementado sobre estruturas nativas: um FTA é pequeno o bastante para não
-justificar dependência pesada, e a álgebra booleana aqui é direta.
+Built on plain Python structures: a fault tree is small enough that a heavy
+dependency is not worth it, and the Boolean algebra here is straightforward.
 """
 
 from __future__ import annotations
@@ -26,9 +27,9 @@ class Node:
 
 @dataclass
 class FaultTree:
-    """Árvore definida por um dicionário: nó -> (gate, [filhos]).
+    """Tree defined by a dictionary: node -> (gate, [children]).
 
-    Folhas (basic events) simplesmente não aparecem como chave.
+    Leaves (basic events) are the names that never appear as a key.
     """
 
     top: str
@@ -47,17 +48,17 @@ class FaultTree:
         child_sets = [self._cut_sets(c) for c in children]
 
         if gate == "OR":
-            # União: qualquer filho sozinho causa o pai.
+            # Union: any single child causes the parent.
             return [cs for sets in child_sets for cs in sets]
         if gate == "AND":
-            # Produto cartesiano: precisa de todos os filhos simultaneamente.
+            # Cartesian product: all children must occur together.
             return [frozenset().union(*combo) for combo in product(*child_sets)]
         raise ValueError(f"unknown gate: {gate!r}")
 
     def minimal_cut_sets(self) -> list[frozenset[str]]:
-        """Cut sets após remover os supersets (minimalização por absorção)."""
+        """Cut sets after removing supersets (minimization by absorption)."""
         cuts = self._cut_sets(self.top)
-        # Ordena por tamanho: um set só pode ser absorvido por um menor ou igual.
+        # Sort by size: a set can only be absorbed by one that is smaller or equal.
         cuts = sorted(set(cuts), key=len)
         minimal: list[frozenset[str]] = []
         for c in cuts:
@@ -66,27 +67,29 @@ class FaultTree:
         return minimal
 
     def top_probability(self, probs: dict[str, float], exact: bool = True) -> float:
-        """Probabilidade do evento de topo, dados os basic events INDEPENDENTES.
+        """Top event probability, given INDEPENDENT basic events.
 
-        A independência é suposição, não fato. Itens do mesmo lote, sob o mesmo
-        ambiente ou mantidos pela mesma equipe falham juntos. Sob causa comum,
-        este resultado **subestima** o topo num gate AND e **superestima** num OR.
-        Para modelar dependência é preciso sair da álgebra de FTA — uma rede
-        bayesiana sobre os mesmos eventos reproduz exatamente este valor quando
-        não há causa comum, e diverge dele quando há.
+        Independence is an assumption. Items from the same batch, in the same
+        environment or maintained by the same crew fail together. Under common
+        cause, this result **underestimates** the top event through an AND gate
+        and **overestimates** it through an OR gate. Modelling dependence means
+        leaving fault tree algebra: a Bayesian network over the same events
+        reproduces this value exactly when there is no common cause, and departs
+        from it when there is.
 
-        `exact=True` usa inclusão-exclusão sobre os minimal cut sets — correto,
-        porém **exponencial no número de cut sets**: o laço percorre 2^(nº de
-        cut sets) − 1 termos. O teto prático fica em ~20–25 cut sets (25 já são
-        ~33 milhões de iterações). Acima disso, o padrão escalável da indústria é
-        converter a árvore num BDD (binary decision diagram), que dá a
-        probabilidade exata sem enumerar a união termo a termo; aqui ficamos na
-        inclusão-exclusão de propósito, porque árvores desse porte são pequenas e
-        o código permanece transparente.
-        `exact=False` usa a rare-event approximation (soma das probabilidades dos
-        cut sets), que SUPERESTIMA o topo e só é aceitável com probabilidades
-        pequenas. Ela pode passar de 1.0; nesse caso o resultado é truncado e o
-        valor deve ser tratado como um limite superior sem significado.
+        `exact=True` applies inclusion-exclusion over the minimal cut sets. It
+        is exact but **exponential in the number of cut sets**: the loop runs
+        over 2^(number of cut sets) − 1 terms. The practical ceiling is about
+        20–25 cut sets (25 already means ~33 million iterations). Beyond that,
+        the industry's scalable standard is to convert the tree into a BDD
+        (binary decision diagram), which gives the exact probability without
+        expanding the union term by term. This module stays with
+        inclusion-exclusion on purpose: trees within that ceiling are small, and
+        the code stays transparent.
+        `exact=False` uses the rare-event approximation (the sum of the cut set
+        probabilities), which OVERESTIMATES the top event and is acceptable only
+        for small probabilities. The sum can exceed 1.0; the result is then
+        capped at 1.0 and carries no information beyond being an upper bound.
         """
         missing = self.basic_events() - set(probs)
         if missing:
@@ -103,7 +106,7 @@ class FaultTree:
         if not exact:
             return min(1.0, sum(p_cut(c) for c in mcs))
 
-        # Inclusão-exclusão: P(U Ci) = sum P(Ci) - sum P(Ci n Cj) + ...
+        # Inclusion-exclusion: P(U Ci) = sum P(Ci) - sum P(Ci n Cj) + ...
         total = 0.0
         n = len(mcs)
         for mask in range(1, 1 << n):
@@ -121,5 +124,5 @@ class FaultTree:
 
 
 def weibull_cdf(t: float, beta: float, eta: float) -> float:
-    """F(t) para alimentar basic events a partir da Weibull Library."""
+    """F(t), to feed basic events from Weibull fits."""
     return 1.0 - math.exp(-((t / eta) ** beta))
